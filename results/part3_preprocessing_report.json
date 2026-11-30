@@ -1,0 +1,94 @@
+{
+  "raw_rows": 25668,
+  "clean_rows": 18704,
+  "rows_removed_total": 6964,
+  "pct_retained": 72.87,
+  "class_counts_before": {
+    "negative": 8556,
+    "neutral": 8556,
+    "positive": 8556
+  },
+  "class_counts_after": {
+    "negative": 7158,
+    "neutral": 3108,
+    "positive": 8438
+  },
+  "duplicates_removed": 6897,
+  "conflicting_texts_removed": 46,
+  "length_outlier_bounds": {
+    "lower": 5,
+    "upper": 1000.0
+  },
+  "length_outliers_removed": {
+    "too_long": 5,
+    "too_short": 13
+  },
+  "missing_values_after": 0,
+  "duplicates_after": 0,
+  "length_before": {
+    "mean": 130.5,
+    "median": 45.0,
+    "max": 9137
+  },
+  "length_after": {
+    "mean": 156.2,
+    "median": 57.0,
+    "max": 749
+  },
+  "language_counts": {
+    "Khmer": 17713,
+    "Latin-only": 923,
+    "Mixed": 68
+  },
+  "vocabulary_before": 9025,
+  "vocabulary_after": 8987,
+  "log": [
+    {
+      "step": 0,
+      "action": "Raw dataset as downloaded",
+      "rows": 25668
+    },
+    {
+      "step": 1,
+      "action": "Removed missing / empty comments and labels",
+      "rows_removed": 0,
+      "rows": 25668
+    },
+    {
+      "step": 2,
+      "action": "Normalised Unicode, stripped HTML/URLs/e-mails, invisible characters, repeated punctuation; dropped letter-less rows",
+      "rows_removed": 4,
+      "rows": 25664
+    },
+    {
+      "step": 3,
+      "action": "Kept only the three valid labels ['negative', 'neutral', 'positive']",
+      "rows_removed": 0,
+      "rows": 25664
+    },
+    {
+      "step": 4,
+      "action": "Removed texts annotated with contradictory labels",
+      "rows_removed": 112,
+      "rows": 25552
+    },
+    {
+      "step": 5,
+      "action": "Removed duplicate comment texts (kept first occurrence)",
+      "rows_removed": 6830,
+      "rows": 18722
+    },
+    {
+      "step": 6,
+      "action": "Removed length outliers (> 1000 chars: 5 pasted blocks; < 5 chars: 13 fragments)",
+      "rows_removed": 18,
+      "rows": 18704
+    },
+    {
+      "step": 7,
+      "action": "Final trim; flagged language (Khmer / Mixed / Latin-only)",
+      "rows_removed": 0,
+      "rows": 18704
+    }
+  ]
+}

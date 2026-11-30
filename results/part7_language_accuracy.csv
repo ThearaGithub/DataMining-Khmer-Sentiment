@@ -1,0 +1,4 @@
+﻿language,accuracy,n
+Khmer,0.8115,3539
+Latin-only,0.8466,189
+Mixed,0.7692,13

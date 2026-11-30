@@ -1,0 +1,59 @@
+{
+  "dataset_name": "Khmer-Profanity (Khmer sentiment comments)",
+  "source_page": "https://huggingface.co/datasets/5oni7a/Khmer-Profanity",
+  "download_url": "https://huggingface.co/datasets/5oni7a/Khmer-Profanity/resolve/main/KhmerProfanityDataset.csv",
+  "license": "Not stated by the uploader (research/educational use)",
+  "language": "Khmer (km), some code-switched English",
+  "domain": "Social-media style Khmer comments and food/dining reviews",
+  "n_rows": 25668,
+  "n_columns": 2,
+  "n_attributes_used": 2,
+  "n_missing": 0,
+  "n_duplicate_texts": 6897,
+  "n_unique_texts": 18771,
+  "class_counts": {
+    "negative": 8556,
+    "neutral": 8556,
+    "positive": 8556
+  },
+  "class_share_pct": {
+    "negative": 33.33,
+    "neutral": 33.33,
+    "positive": 33.33
+  },
+  "char_len": {
+    "mean": 130.52,
+    "std": 188.75,
+    "min": 2,
+    "median": 45.0,
+    "max": 9137,
+    "q1": 25.0,
+    "q3": 143.25
+  },
+  "token_count": {
+    "mean": 27.51,
+    "median": 9.0,
+    "max": 1848
+  },
+  "attributes": [
+    {
+      "attribute": "text",
+      "type": "Categorical (unstructured text)",
+      "description": "A Khmer comment / review sentence. Words are already separated by spaces (Khmer word segmentation applied), so the text is a sequence of segmented tokens rather than raw script.",
+      "example": "ចង់ ញ៊ាំ បុក ក្តាម លាយ ទំពាំង បង"
+    },
+    {
+      "attribute": "label",
+      "type": "Ordinal / class label (target)",
+      "description": "Overall sentiment polarity of the comment: negative < neutral < positive. Three balanced classes, 1/3 of the raw rows each.",
+      "example": "positive"
+    }
+  ],
+  "quality_issues": [
+    "6,897 duplicate comment texts (26.9% of rows).",
+    "10,746 rows share a text with another row; some of those share the same text with a different label (label conflicts).",
+    "The raw file is exactly balanced (8,556 rows per class) while the de-duplicated data is not, so the balance was produced by resampling - duplicates must be removed before modelling.",
+    "Labels are crowdsourced/weakly annotated: a number of comments carry the wrong polarity (labels are noisy), which caps achievable accuracy.",
+    "No metadata (platform, date, author, likes). Only text + label are published, so no user can be re-identified."
+  ]
+}

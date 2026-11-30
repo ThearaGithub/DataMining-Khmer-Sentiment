@@ -1,0 +1,4 @@
+﻿model_a,model_b,a_right_b_wrong,a_wrong_b_right,p_value,significant_at_0.05
+Naive Bayes,Linear SVM,212,503,0.0,True
+Naive Bayes,Logistic Regression,226,513,0.0,True
+Linear SVM,Logistic Regression,81,77,0.8115,False

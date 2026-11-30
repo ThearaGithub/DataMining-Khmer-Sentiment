@@ -1,0 +1,90 @@
+# Sentiment Analysis of Khmer Social-Media Comments
+
+Data Mining final group project — Topic 6 (Social Media Sentiment Analysis), applied to
+Cambodian/Khmer social-media comments.
+
+> **Before submitting:** rename this folder to `YourGroupName_DataMining_FinalProject`
+> (assignment naming rule) and replace "Group 1 / Student 1…6" on the cover page and in
+> `src/07_report.py` with your real group name and members.
+
+## Headline results (all produced by the code, not hand-entered)
+
+| Item | Value |
+|---|---|
+| Raw dataset | 25,668 comments, 3 balanced classes |
+| Cleaned dataset | 18,704 unique comments (positive 8,438 / negative 7,158 / neutral 3,108) |
+| Features | TF-IDF character 2–5 grams, 26,215 features learned on the training split |
+| Best model | Linear SVM — accuracy **0.8132**, macro F1 **0.8083**, ROC-AUC 0.9368 |
+| Alternatives | Logistic Regression (0.8121 / 0.8063), Naive Bayes (0.7354 / 0.7220) |
+| Key finding | Character n-grams beat word n-grams by ~0.21 macro F1 on Khmer text |
+
+## Dataset
+
+`5oni7a/Khmer-Profanity` on Hugging Face —
+<https://huggingface.co/datasets/5oni7a/Khmer-Profanity>.
+Public data, text + sentiment label only (no user identifiers). The uploader does **not**
+state a licence, so the dataset must be approved by the instructor before implementation,
+as required by the assignment. `src/01_collect_data.py` re-downloads it into `data/raw/`.
+
+## How to run
+
+```bash
+pip install -r requirements.txt
+
+python src/01_collect_data.py    # Part 2 - download + dataset audit
+python src/02_preprocess.py      # Part 3 - cleaning
+python src/03_eda_transform.py   # Part 4 - EDA + representation comparison
+python src/04_model.py           # Part 5 - tuning, training, cross-validation
+python src/05_evaluate.py        # Part 6 - metrics, confusion matrices, McNemar tests
+python src/06_visualize.py       # Part 7 - insights, error analysis, figures
+python src/07_report.py          # Parts 1 & 8 - PDF report + PowerPoint slides
+```
+
+Python 3.11+ (tested on 3.13). Everything is seeded with `random_state=42`; rerunning the
+scripts reproduces the reported numbers. `04_model.py` is the slow step (hyper-parameter
+tuning plus 10 cross-validation runs over ~19k documents) and needs several minutes; the
+other scripts finish in well under a minute each.
+
+`src/07_report.py` prints the report to PDF with headless Chrome. If Chrome is not found,
+open `report/Khmer_Sentiment_Final_Report.html` in a browser and use *Print → Save as PDF*.
+Figures use the "Khmer OS System" font so Khmer labels render correctly; on a machine
+without that font, install a Khmer Unicode font (e.g. Noto Sans Khmer) or the labels will
+show empty boxes.
+
+## Folder map
+
+```
+data/raw/       original dataset, untouched
+data/cleaned/   cleaned dataset used by Parts 4-7
+src/            one script per part (see table below)
+figures/        every chart used in the report (PNG)
+results/        JSON/CSV tables, predictions, tuning results
+models/         fitted scikit-learn pipelines (.joblib)
+report/         final PDF report, HTML source, PowerPoint slides
+```
+
+| Assignment part | Script | Main outputs |
+|---|---|---|
+| Part 1 – Introduction | `src/07_report.py` | Report sections 1.1–1.7 |
+| Part 2 – Dataset | `src/01_collect_data.py` | `part2_dataset_summary.json`, `part2_initial_eda.png` |
+| Part 3 – Preprocessing | `src/02_preprocess.py` | cleaned CSV, `part3_preprocessing_report.json`, `part3_before_after.png` |
+| Part 4 – Transformation & EDA | `src/03_eda_transform.py` | `part4_eda_report.json`, 3 figures |
+| Part 5 – Algorithms | `src/04_model.py` | `part5_model_report.json`, `part5_tuning.csv`, `models/*.joblib` |
+| Part 6 – Evaluation | `src/05_evaluate.py` | `part6_model_comparison.csv`, per-class metrics, McNemar, 3 figures |
+| Part 7 – Visualization | `src/06_visualize.py` | `part7_insights.json`, error examples, 3 figures |
+| Part 8 – Conclusion | `src/07_report.py` | Report sections 8.1–8.5, slides |
+
+## Deliverables produced
+
+- `report/Khmer_Sentiment_Final_Report.pdf` — full report, Parts 1–8 + references + appendices
+- `report/Khmer_Sentiment_Slides.pptx` — 12-slide presentation
+- `data/raw/khmer_social_comments_raw.csv` — original dataset
+- `data/cleaned/khmer_social_comments_cleaned.csv` — cleaned dataset
+- `src/*.py` — source code (also the "experimental results" folder `results/`)
+
+## Notes and limitations (also discussed in Part 8)
+
+- Labels are crowdsourced and noisy; some confident "errors" are mislabelled comments.
+- The corpus is one domain (food/dining comments); cross-domain performance is unknown.
+- No metadata (date, platform, author) is published, so no trend or demographic analysis.
+- The raw file's perfect 1:1:1 balance is an artefact of duplication; real balance is 45/38/17.

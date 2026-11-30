@@ -1,0 +1,4 @@
+﻿model,accuracy,precision_macro,recall_macro,f1_macro,f1_weighted,roc_auc_ovr,cohens_kappa,mcc
+Linear SVM,0.8132,0.8006,0.8182,0.8083,0.8133,0.9368,0.7022,0.7026
+Logistic Regression,0.8121,0.7936,0.8282,0.8063,0.8128,0.9388,0.7037,0.7057
+Naive Bayes,0.7354,0.7247,0.7404,0.722,0.7336,0.8998,0.5797,0.5871

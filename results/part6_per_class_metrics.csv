@@ -1,0 +1,10 @@
+﻿model,class,precision,recall,f1,support
+Naive Bayes,negative,0.8281,0.6054,0.6995,1432
+Naive Bayes,neutral,0.6069,0.7907,0.6867,621
+Naive Bayes,positive,0.739,0.8252,0.7797,1688
+Linear SVM,negative,0.8097,0.7786,0.7939,1432
+Linear SVM,neutral,0.7489,0.8454,0.7943,621
+Linear SVM,positive,0.8431,0.8306,0.8368,1688
+Logistic Regression,negative,0.817,0.7703,0.793,1432
+Logistic Regression,neutral,0.6992,0.8986,0.7865,621
+Logistic Regression,positive,0.8644,0.8158,0.8394,1688
