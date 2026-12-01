@@ -186,7 +186,6 @@ def main() -> None:
     best_key = max(meta, key=lambda k: meta[k]["test_f1_macro"])
     best_name, best_pipe, _ = fitted[best_key]
     joblib.dump(best_pipe, MODELS / "best_sentiment_model.joblib")
-    joblib.dump(fitted["svm"][1], MODELS / "linear_svm.joblib")
 
     save_json(
         {
