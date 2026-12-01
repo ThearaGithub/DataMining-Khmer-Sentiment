@@ -224,7 +224,7 @@
       comments.</p>
 
       <h2>2.5 Initial exploratory analysis</h2>
-      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part2_initial_eda.png" alt="Figure 2.1 – Class distribution and comment-length distribution of the raw dataset. The spike at 600 is the clipping applied for readability."><figcaption>Figure 2.1 – Class distribution and comment-length distribution of the raw dataset. The spike at 600 is the clipping applied for readability.</figcaption></figure>
+      <figure><img src="../figures/part2_initial_eda.png" alt="Figure 2.1 – Class distribution and comment-length distribution of the raw dataset. The spike at 600 is the clipping applied for readability."><figcaption>Figure 2.1 – Class distribution and comment-length distribution of the raw dataset. The spike at 600 is the clipping applied for readability.</figcaption></figure>
 
       <h2>2.6 Data-quality problems identified</h2>
       <ul><li>6,897 duplicate comment texts (26.9% of rows).</li><li>10,746 rows share a text with another row; some of those share the same text with a different label (label conflicts).</li><li>The raw file is exactly balanced (8,556 rows per class) while the de-duplicated data is not, so the balance was produced by resampling - duplicates must be removed before modelling.</li><li>Labels are crowdsourced/weakly annotated: a number of comments carry the wrong polarity (labels are noisy), which caps achievable accuracy.</li><li>No metadata (platform, date, author, likes). Only text + label are published, so no user can be re-identified.</li></ul>
@@ -302,7 +302,7 @@
 </tbody></table>
 
       <h2>3.7 Before-and-after comparison</h2>
-      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part3_before_after.png" alt="Figure 3.1 – Class distribution, comment-length distribution and rows removed per class after preprocessing."><figcaption>Figure 3.1 – Class distribution, comment-length distribution and rows removed per class after preprocessing.</figcaption></figure>
+      <figure><img src="../figures/part3_before_after.png" alt="Figure 3.1 – Class distribution, comment-length distribution and rows removed per class after preprocessing."><figcaption>Figure 3.1 – Class distribution, comment-length distribution and rows removed per class after preprocessing.</figcaption></figure>
       <p>Cleaning kept 72.87% of the rows but changed the class distribution from
       exactly balanced to 8,438 positive /
       7,158 negative /
@@ -340,7 +340,7 @@
       the classes is implied.</p>
 
       <h2>4.2 Class distribution and length</h2>
-      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part4_class_and_length.png" alt="Figure 4.1 – Class balance, comment length by class, and language mix of the cleaned data."><figcaption>Figure 4.1 – Class balance, comment length by class, and language mix of the cleaned data.</figcaption></figure>
+      <figure><img src="../figures/part4_class_and_length.png" alt="Figure 4.1 – Class balance, comment length by class, and language mix of the cleaned data."><figcaption>Figure 4.1 – Class balance, comment length by class, and language mix of the cleaned data.</figcaption></figure>
       <p>Comment length differs strongly by class (Kruskal–Wallis H = 2352.4,
       p &lt; 0.001): neutral comments are short and factual
       (median 31 characters) while positive comments are long
@@ -363,7 +363,7 @@
       (<i>ខក</i> “disappointed”, <i>អញ</i> “I/me”, <i>មិន</i> “not”); neutral comments contain
       descriptive, place-like vocabulary (districts, roads, numbers); positive comments contain
       evaluation words (<i>ល្អ</i> “good”, <i>ស្រស់ស្អាត</i> “beautiful”).</p>
-      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part4_distinctive_words.png" alt="Figure 4.2 – Ten most distinctive words per class (log-odds against the other classes)."><figcaption>Figure 4.2 – Ten most distinctive words per class (log-odds against the other classes).</figcaption></figure>
+      <figure><img src="../figures/part4_distinctive_words.png" alt="Figure 4.2 – Ten most distinctive words per class (log-odds against the other classes)."><figcaption>Figure 4.2 – Ten most distinctive words per class (log-odds against the other classes).</figcaption></figure>
 
       <h2>4.4 Feature-engineering decision</h2>
       <p>The four representations were compared with the same classifier (Linear SVM, 3-fold
@@ -380,7 +380,7 @@
 <tr><td>Character 2–5 grams</td><td>28,689</td><td>0.8143</td><td>0.8069</td></tr>
 <tr><td>Word + character union</td><td>70,235</td><td>0.8280</td><td>0.8183</td></tr>
 </tbody></table>
-      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part4_representation_comparison.png" alt="Figure 4.3 – Cross-validated accuracy and macro F1 for the four text representations."><figcaption>Figure 4.3 – Cross-validated accuracy and macro F1 for the four text representations.</figcaption></figure>
+      <figure><img src="../figures/part4_representation_comparison.png" alt="Figure 4.3 – Cross-validated accuracy and macro F1 for the four text representations."><figcaption>Figure 4.3 – Cross-validated accuracy and macro F1 for the four text representations.</figcaption></figure>
       <p>The <b>word + character union</b> is the strongest representation
       (0.818 macro F1), ahead of word-only (0.811) and
       character-only (0.807). The decisive result, however, is the control
@@ -558,8 +558,8 @@
       are strong and frequent cues.</p>
 
       <h2>6.4 Confusion matrices</h2>
-      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part6_confusion_matrices.png" alt="Figure 6.1 – Confusion matrices on the held-out test set for the three classifiers."><figcaption>Figure 6.1 – Confusion matrices on the held-out test set for the three classifiers.</figcaption></figure>
-      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part6_model_comparison.png" alt="Figure 6.2 – Accuracy, macro F1 and weighted F1 of the three classifiers."><figcaption>Figure 6.2 – Accuracy, macro F1 and weighted F1 of the three classifiers.</figcaption></figure>
+      <figure><img src="../figures/part6_confusion_matrices.png" alt="Figure 6.1 – Confusion matrices on the held-out test set for the three classifiers."><figcaption>Figure 6.1 – Confusion matrices on the held-out test set for the three classifiers.</figcaption></figure>
+      <figure><img src="../figures/part6_model_comparison.png" alt="Figure 6.2 – Accuracy, macro F1 and weighted F1 of the three classifiers."><figcaption>Figure 6.2 – Accuracy, macro F1 and weighted F1 of the three classifiers.</figcaption></figure>
 
       <h2>6.5 Statistical comparison</h2>
       <table class="data">
@@ -607,7 +607,7 @@
       <h1 class="part">Part 7 – Results Visualization and Knowledge Discovery</h1>
 
       <h2>7.1 What the model learned</h2>
-      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part7_top_features.png" alt="Figure 7.1 – Strongest word and character TF-IDF patterns per class in the trained linear SVM (branch prefixes removed)."><figcaption>Figure 7.1 – Strongest word and character TF-IDF patterns per class in the trained linear SVM (branch prefixes removed).</figcaption></figure>
+      <figure><img src="../figures/part7_top_features.png" alt="Figure 7.1 – Strongest word and character TF-IDF patterns per class in the trained linear SVM (branch prefixes removed)."><figcaption>Figure 7.1 – Strongest word and character TF-IDF patterns per class in the trained linear SVM (branch prefixes removed).</figcaption></figure>
       <p>The patterns are linguistically meaningful. <b>Negative</b> is driven by negation
       combined with an evaluation (<i>មិន ល្អ</i> “not good”, <i>អត់ ឆ្ងាញ់</i> “not delicious”,
       <i>ញ៊ាំ ទេ</i> “not tasty”) and by blunt pronouns and verbs (<i>អញ</i>, <i>ដៀល</i> “mock”,
@@ -620,7 +620,7 @@
       than to dataset artefacts.</p>
 
       <h2>7.2 Class distribution and confidence</h2>
-      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part7_distribution_and_margin.png" alt="Figure 7.2 – Actual vs. predicted class distribution, and the SVM decision margin for correct and wrong predictions."><figcaption>Figure 7.2 – Actual vs. predicted class distribution, and the SVM decision margin for correct and wrong predictions.</figcaption></figure>
+      <figure><img src="../figures/part7_distribution_and_margin.png" alt="Figure 7.2 – Actual vs. predicted class distribution, and the SVM decision margin for correct and wrong predictions."><figcaption>Figure 7.2 – Actual vs. predicted class distribution, and the SVM decision margin for correct and wrong predictions.</figcaption></figure>
       <p>The model over-predicts <b>neutral</b> slightly
       (666 predicted vs 621
       actual) and under-predicts negative. Wrong predictions are concentrated at small margins:

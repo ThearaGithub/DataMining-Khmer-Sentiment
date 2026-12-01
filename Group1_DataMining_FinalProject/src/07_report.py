@@ -57,9 +57,10 @@ def table(headers, rows, cls="data", widths=None):
 
 
 def figure(name: str, caption: str) -> str:
-    path = (FIGURES / name).resolve()
+    # Relative to report/, so the HTML still renders after the folder is renamed
+    # to the official group name or opened on another machine.
     return (
-        f'<figure><img src="{path.as_uri()}" alt="{esc(caption)}">'
+        f'<figure><img src="../figures/{name}" alt="{esc(caption)}">'
         f"<figcaption>{caption}</figcaption></figure>"
     )
 
