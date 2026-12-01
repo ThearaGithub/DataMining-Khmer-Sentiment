@@ -80,6 +80,7 @@ def build_html() -> str:
     repr_f1 = {r["representation"]: r["f1_macro_mean"] for r in p4["representation_comparison"]}
     repr_feat = {r["representation"]: r["features"] for r in p4["representation_comparison"]}
     baseline = p6["baseline"]
+    gain = 100 * (best_row["accuracy"] - baseline["accuracy"])
 
     comp_rows = []
     for r in comp:
@@ -260,7 +261,7 @@ def build_html() -> str:
         <b>Group members:</b> Student 1, Student 2, Student 3, Student 4,<br>
         Student 5, Student 6<br>
         <b>Course:</b> {esc(COURSE)}<br>
-        <b>Software:</b> Python 3.13 (Pandas, NumPy, Matplotlib, scikit-learn)<br>
+        <b>Software:</b> Python 3.14 (pandas, NumPy, Matplotlib, scikit-learn)<br>
         <b>Date:</b> {esc(DATE)}
       </div>
     </div>""")
@@ -403,6 +404,11 @@ def build_html() -> str:
 
       <h2>2.3 Attribute description</h2>
       {attr_table}
+      <p>The raw file has only these two columns. Part 3 additionally derives numeric and
+      categorical attributes for analysis – <code>char_len</code>, <code>token_count</code>,
+      exclamation and question counts, and a <code>language</code> flag (Khmer / Latin-only /
+      Mixed). They are used for exploratory analysis and error slicing only, never as model
+      input, so the classifier remains a pure text model.</p>
 
       <h2>2.4 Basic statistical summary</h2>
       <p>Comment length is strongly right-skewed: mean {p2['char_len']['mean']:.1f} characters,
@@ -496,11 +502,16 @@ def build_html() -> str:
       <p>A classifier needs numeric vectors, while the data is raw Khmer text. The transformation
       applied is <b>TF-IDF weighting</b> of n-grams: each comment becomes a sparse vector whose
       values grow with how often a pattern occurs in the comment and shrink with how common the
-      pattern is in the corpus. Two representations were built and compared:</p>
+      pattern is in the corpus. Four representations were built and compared; the first is a
+      deliberate control for scikit-learn's Khmer-destroying default tokenizer:</p>
       <ul>
-        <li><b>Word 1–2 grams</b> – the dataset already separates words with spaces, so this is
-        the natural tokenisation. Sublinear TF (<code>1+log tf</code>) reduces the dominance of
-        repeated words.</li>
+        <li><b>Word 1–2 grams, sklearn default tokenizer</b> – the naive baseline. Its token
+        pattern treats only <code>\\w</code> characters as part of a word, and Khmer combining
+        vowels and subscripts are not <code>\\w</code>, so each word is cut at its first vowel.
+        This representation is kept only to measure that damage.</li>
+        <li><b>Word 1–2 grams, Khmer-safe tokenizer</b> – splitting on whitespace only. The
+        dataset already separates words with spaces, so this is the natural tokenisation.
+        Sublinear TF (<code>1+log tf</code>) reduces the dominance of repeated words.</li>
         <li><b>Character 2–5 grams</b> (<code>char_wb</code>) – sliding character windows. Khmer
         writes without spaces and uses prefixes, infixes and particles that word tokenisation
         splits apart; character windows capture these sub-word units and are robust to spelling
@@ -509,7 +520,9 @@ def build_html() -> str:
       </ul>
       <p>No scaling was applied on top of TF-IDF: the vectors are already L2-normalised by
       scikit-learn, and the linear models used in Part 5 do not require further
-      standardisation.</p>
+      standardisation. The three class labels are strings in the CSV; scikit-learn encodes them
+      to integers internally, so no manual ordinal encoding is needed and no ordering between
+      the classes is implied.</p>
 
       <h2>4.2 Class distribution and length</h2>
       {figure('part4_class_and_length.png', 'Figure 4.1 – Class balance, comment length by class, and language mix of the cleaned data.')}
@@ -530,20 +543,33 @@ def build_html() -> str:
       {figure('part4_distinctive_words.png', 'Figure 4.2 – Ten most distinctive words per class (log-odds against the other classes).')}
 
       <h2>4.4 Feature-engineering decision</h2>
-      <p>The three representations were compared with the same classifier (Linear SVM, 3-fold
+      <p>The four representations were compared with the same classifier (Linear SVM, 3-fold
       cross-validation) so that only the features differ:</p>
       {repr_table}
-      {figure('part4_representation_comparison.png', 'Figure 4.3 – Cross-validated accuracy and macro F1 for the three text representations.')}
-      <p>Character n-grams win by a wide margin
-      ({next(r['f1_macro_mean'] for r in p4['representation_comparison'] if r['representation']=='char'):.3f}
-      vs {next(r['f1_macro_mean'] for r in p4['representation_comparison'] if r['representation']=='word'):.3f}
-      macro F1) and need only
-      {next(r['features'] for r in p4['representation_comparison'] if r['representation']=='char'):,}
-      features when each vectoriser is fitted on the whole cleaned dataset (the
-      training split used in Part 5 learns
-      {p5['features']['n_features']:,}, and that is the model that is kept). The union adds no benefit and triples the training time, so character 2–5 grams are
-      adopted for Part 5. This is the central transformation insight of the project: for Khmer,
-      choosing the right <i>unit</i> of text matters more than adding more features.</p>
+      {figure('part4_representation_comparison.png', 'Figure 4.3 – Cross-validated accuracy and macro F1 for the four text representations.')}
+      <p>The <b>word + character union</b> is the strongest representation
+      ({repr_f1['union']:.3f} macro F1), ahead of word-only ({repr_f1['word']:.3f}) and
+      character-only ({repr_f1['char']:.3f}). The decisive result, however, is the control
+      condition: with scikit-learn's default tokenizer word features score only
+      {repr_f1['word_default']:.3f}, so the tokenizer alone is worth
+      {repr_f1['word'] - repr_f1['word_default']:+.3f} macro F1 – larger than the gap between the
+      best and the worst classifier in Part 6. The union is therefore adopted for Part 5
+      ({p5['features']['n_features']:,} features on the training split): it keeps the word view
+      and the character view, which capture complementary evidence. The central transformation
+      insight is that, for Khmer, getting the <i>unit</i> of text right matters more than adding
+      more features.</p>
+
+      <h2>4.5 Feature selection</h2>
+      <p>To test whether the {p4['feature_selection']['n_features_before']:,}-feature union
+      carries redundant signal, a chi-square <code>SelectKBest(k=20,000)</code> step was added
+      <i>inside</i> the cross-validation pipeline, so the ranking is fitted on each training fold
+      only and never sees the held-out fold. It keeps
+      {p4['feature_selection']['retained_pct']}% of the features and scores
+      {p4['feature_selection']['accuracy_mean']:.4f} accuracy /
+      {p4['feature_selection']['f1_macro_mean']:.4f} macro F1 – indistinguishable from the full
+      union's {repr_f1['union']:.4f} macro F1. Most features are
+      therefore redundant, and the full union is retained in Part 5 because training is cheap and
+      selection adds a tuning knob without a measurable gain.</p>
     </div>""")
 
     # ---------------- Part 5 ---------------------------------------------
@@ -575,10 +601,12 @@ def build_html() -> str:
       when a confidence score is needed (for example to route uncertain comments to a human).</p>
 
       <h2>5.2 Configuration and tuning</h2>
-      <p>All models share the same feature pipeline:
-      <b>{p5['features']['type']}</b>, n-grams
-      {p5['features']['ngram_range'][0]}–{p5['features']['ngram_range'][1]},
-      <code>min_df={p5['features']['min_df']}</code>, sublinear TF →
+      <p>All models share the same feature pipeline –
+      <b>{p5['features']['type']}</b> – word 1–2 grams with
+      <code>min_df={p5['features']['word_min_df']}</code> and
+      <code>token_pattern={p5['features']['token_pattern']}</code>, character
+      {p5['features']['char_ngram_range'][0]}–{p5['features']['char_ngram_range'][1]} grams with
+      <code>min_df={p5['features']['char_min_df']}</code>, sublinear TF →
       <b>{p5['features']['n_features']:,} features</b>. The data was split once into
       <b>{p5['split']['train']:,} training</b> and <b>{p5['split']['test']:,} test</b> comments
       (80/20, stratified, <code>random_state=42</code>). Hyper-parameters were tuned with 3-fold
@@ -639,6 +667,11 @@ def build_html() -> str:
 
       <h2>6.2 Comparison table</h2>
       {comp_table}
+      <p><b>Reference point.</b> Always predicting the majority class
+      (“{esc(baseline['majority_class'])}”, {baseline['train_share_pct']}% of the training split)
+      scores {baseline['accuracy']:.4f} accuracy and {baseline['f1_macro']:.4f} macro F1 on the
+      same test comments. The best model adds <b>{gain:.1f} accuracy points</b> over this trivial
+      baseline, so the result reflects learned signal rather than class imbalance.</p>
 
       <h2>6.3 Per-class performance</h2>
       {per_class_table}
@@ -665,19 +698,22 @@ def build_html() -> str:
       dataset; its advantage is probability output, not accuracy.</p>
 
       <h2>6.6 Best model and interpretation</h2>
-      <p>The best model is the <b>{esc(best)}</b>: accuracy
+      <p>By macro F1, the leading model is the <b>{esc(best)}</b>: accuracy
       <b>{best_row['accuracy']:.4f}</b>, macro F1 <b>{best_row['f1_macro']:.4f}</b>,
       ROC-AUC {best_row['roc_auc_ovr']:.4f}, kappa {best_row['cohens_kappa']:.4f}. The gap between
       accuracy and macro F1 is small ({best_row['accuracy'] - best_row['f1_macro']:+.4f}), which
       indicates that performance is spread reasonably evenly across the three classes rather than
       concentrated in the two large ones.</p>
+      <p><b>How strong is that claim?</b> {esc(p6['verdict'])} We keep the SVM as the reference
+      model because it trains fastest and its feature weights are directly interpretable, while
+      Logistic Regression remains the better choice when calibrated probabilities are needed.</p>
       <p><b>Advantages:</b> fast to train and predict, works directly on sparse TF-IDF, few
       hyper-parameters, interpretable through feature weights, and robust in
       {p5['features']['n_features']:,}-dimensional space.</p>
       <p><b>Limitations:</b> the model is linear, so it cannot represent interactions such as
       negation plus intensifier unless those exact n-grams appear in training; it has no notion of
       word order beyond 5-character windows; and it cannot explain <i>why</i> a comment is
-      positive beyond pointing at character patterns.</p>
+      positive beyond pointing at word and character patterns.</p>
       <p><b>Why performance is not higher:</b> (i) label noise from crowdsourced annotation,
       visible in Part 7 where confidently misclassified comments are often genuinely ambiguous;
       (ii) very short comments with no context; (iii) inherent class overlap between
@@ -694,13 +730,17 @@ def build_html() -> str:
       <h1 class="part">Part 7 – Results Visualization and Knowledge Discovery</h1>
 
       <h2>7.1 What the model learned</h2>
-      {figure('part7_top_features.png', 'Figure 7.1 – Strongest character n-gram patterns per class in the trained linear SVM.')}
-      <p>The patterns are linguistically meaningful. <b>Negative</b> is driven by
-      <i>ខក</i> (“disappointed”), <i>អញ</i> (blunt first-person pronoun), <i>មិន</i> (“not”),
-      <i>ដៀល</i> (“mock”) and <i>ខ្លាច</i> (“afraid”); <b>positive</b> by <i>ល្អ</i> (“good”),
-      <i>ស្អាត</i> (“beautiful”), <i>ឆ្ងាញ់</i> (“delicious”) and <i>ទំនង</i> (“reasonable,
-      attractive”). This matches the word-level log-odds in Part 4 and gives confidence that the
-      model uses sentiment-bearing language rather than dataset artefacts.</p>
+      {figure('part7_top_features.png', 'Figure 7.1 – Strongest word and character TF-IDF patterns per class in the trained linear SVM (branch prefixes removed).')}
+      <p>The patterns are linguistically meaningful. <b>Negative</b> is driven by negation
+      combined with an evaluation (<i>មិន ល្អ</i> “not good”, <i>អត់ ឆ្ងាញ់</i> “not delicious”,
+      <i>ញ៊ាំ ទេ</i> “not tasty”) and by blunt pronouns and verbs (<i>អញ</i>, <i>ដៀល</i> “mock”,
+      <i>ជេរ</i> “insult”); <b>positive</b> by evaluation words (<i>ល្អ</i> “good”,
+      <i>ឆ្ងាញ់</i> “delicious”, <i>ទំនង</i> “reasonable/attractive”, <i>អស្ចារ្យ</i> “amazing”).
+      <b>Neutral</b>'s strongest patterns are hedged or descriptive bigrams (<i>ឆ្ងាយ ណាស់</i>
+      “very far”, <i>ជា ឈ្មោះ</i> “named”, <i>នៅ នេះ</i> “here”), consistent with neutral acting
+      as a residual “no explicit verdict” class. This agrees with the independent word-level
+      log-odds analysis in Part 4, so the model is reacting to sentiment-bearing language rather
+      than to dataset artefacts.</p>
 
       <h2>7.2 Class distribution and confidence</h2>
       {figure('part7_distribution_and_margin.png', 'Figure 7.2 – Actual vs. predicted class distribution, and the SVM decision margin for correct and wrong predictions.')}
@@ -734,10 +774,12 @@ def build_html() -> str:
 
       <h2>7.4 Knowledge discovered</h2>
       <ol>
-        <li><b>Unit of text matters more than model choice.</b> Switching from word to character
-        n-grams raised macro F1 by
-        {(next(r['f1_macro_mean'] for r in p4['representation_comparison'] if r['representation']=='char') - next(r['f1_macro_mean'] for r in p4['representation_comparison'] if r['representation']=='word')):.3f},
-        twice the difference between the best and worst linear model.</li>
+        <li><b>Preprocessing the unit of text was the biggest lever.</b> scikit-learn's default
+        tokenizer scores {repr_f1['word_default']:.3f} macro F1 on word features; a whitespace
+        tokenizer lifts that to {repr_f1['word']:.3f} ({repr_f1['word'] - repr_f1['word_default']:+.3f}),
+        and the word + character union reaches {repr_f1['union']:.3f}. That gain is larger than any
+        difference between the three classifiers, so text representation mattered more than model
+        choice.</li>
         <li><b>Sentiment in this corpus is expressed lexically, not syntactically.</b>
         A handful of words (<i>ល្អ</i>, <i>ខក</i>, <i>មិន</i>, <i>ឆ្ងាញ់</i>) already carry most of
         the signal, which is why a simple linear model reaches {best_row['accuracy']:.1%}.</li>
@@ -754,14 +796,18 @@ def build_html() -> str:
       <p><b>RQ1.</b> Classical supervised classifiers separate the three sentiments with about
       <b>{best_row['accuracy']:.1%} accuracy</b> and macro F1 {best_row['f1_macro']:.3f} on unseen
       comments – usable for triage and trend monitoring, not for fully automatic decisions.</p>
-      <p><b>RQ2.</b> Character 2–5 gram TF-IDF with a Linear SVM performs best. The representation
-      matters more than the algorithm: all three models improve by roughly the same amount when
-      word features are replaced by character features, and the two linear models are
+      <p><b>RQ2.</b> A union of word and character TF-IDF with a Linear SVM performs best
+      ({repr_f1['union']:.3f} macro F1), but the representation matters more than the algorithm:
+      fixing the Khmer tokenizer alone moves word features by
+      {repr_f1['word'] - repr_f1['word_default']:+.3f}, while the two linear models are
       statistically tied.</p>
-      <p><b>RQ3.</b> Negative comments are short, blunt and contain informal pronouns and direct
-      criticism; positive comments are longer, descriptive and evaluative; neutral comments are
-      short factual statements rich in place names and numbers. Errors concentrate on negation,
-      irony and mislabelled data.</p>
+      <p><b>RQ3.</b> Neutral comments are the shortest (median
+      {next(r['median'] for r in p4['length_stats'] if r['sentiment']=='neutral'):.0f} characters)
+      and factual; positive comments are the longest and descriptive (median
+      {next(r['median'] for r in p4['length_stats'] if r['sentiment']=='positive'):.0f}); negative
+      comments sit in between ({next(r['median'] for r in p4['length_stats'] if r['sentiment']=='negative'):.0f})
+      but are blunt and contain informal pronouns and direct criticism. Errors concentrate on
+      negation, irony and mislabelled data.</p>
     </div>""")
 
     # ---------------- Part 8 ---------------------------------------------
@@ -774,7 +820,7 @@ def build_html() -> str:
       corpus of {p2['n_rows']:,} comments was downloaded and audited, cleaned to
       {p3['clean_rows']:,} unique comments, transformed into TF-IDF representations, used to train
       three classifiers, and evaluated on a held-out test set. The resulting best model
-      (Linear SVM on character n-grams) reaches <b>{best_row['accuracy']:.1%} accuracy</b> and
+      (Linear SVM on word + character TF-IDF) reaches <b>{best_row['accuracy']:.1%} accuracy</b> and
       <b>macro F1 {best_row['f1_macro']:.3f}</b>, with kappa {best_row['cohens_kappa']:.3f}.</p>
 
       <h2>8.2 Were the objectives achieved?</h2>
@@ -866,8 +912,8 @@ python src/07_report.py          # Parts 1 &amp; 8 - this report + slides</code>
       (cleaned dataset), <code>src</code> (code), <code>figures</code> (all charts),
       <code>results</code> (JSON/CSV outputs and predictions), <code>models</code> (joblib
       pipelines), <code>report</code> (this document).</p>
-      <p><b>Environment:</b> Python 3.13, pandas 2.3, numpy 2.3, scikit-learn 1.7,
-      matplotlib 3.10, seaborn 0.13, python-pptx 1.0. No random result depends on the machine:
+      <p><b>Environment:</b> Python 3.14.10, pandas 3.0.5, numpy 2.5.3, scikit-learn 1.9.1,
+      matplotlib 3.11.2, scipy 1.18.1. No random result depends on the machine:
       every split and model uses <code>random_state=42</code>.</p>
 
       <h1 class="part">Appendix B – Submission Checklist</h1>
@@ -941,6 +987,7 @@ def slide_top_words() -> None:
 
 
 def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
+    repr_f1 = {r["representation"]: r["f1_macro_mean"] for r in p4["representation_comparison"]}
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
     blank = prs.slide_layouts[6]
@@ -1056,11 +1103,11 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     add_image(slide, "part3_before_after.png")
 
     # 7 key transformation finding
-    slide = add_slide("Key finding: character n-grams beat words", [
-        "Khmer has no spaces between words; word segmentation splits stems and particles",
-        "Character 2-5 gram TF-IDF captures sub-word units and spelling variation",
-        f"Macro F1 jumps from {next(r['f1_macro_mean'] for r in p4['representation_comparison'] if r['representation']=='word'):.3f} to {next(r['f1_macro_mean'] for r in p4['representation_comparison'] if r['representation']=='char'):.3f}",
-        "Union of both adds nothing - keep the simpler model",
+    slide = add_slide("Key finding: the tokenizer mattered more than the model", [
+        "sklearn's default token pattern cuts Khmer words at the first vowel",
+        f"Fixing it lifts word features from {repr_f1['word_default']:.3f} to {repr_f1['word']:.3f} macro F1",
+        f"Word + character union is best at {repr_f1['union']:.3f}",
+        "That gap is larger than any difference between the three classifiers",
     ], with_image=True, number=7)
     add_image(slide, "part4_representation_comparison.png")
 
@@ -1069,16 +1116,16 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "Multinomial Naive Bayes - fast, independence assumption violated",
         "Linear SVM - max-margin, balanced class weights",
         "Logistic Regression - softmax, calibrated probabilities",
-        f"Same features: {p5['features']['n_features']:,} char n-gram TF-IDF values",
+        f"Same features: {p5['features']['n_features']:,} word + character TF-IDF values",
     ], with_image=True, number=8)
     add_image(slide, "part6_model_comparison.png")
 
     # 9 results
     add_slide("Results on the held-out test set", [
-        f"Best model: {p6['best_model']} - accuracy {best_row['accuracy']:.1%}, macro F1 {best_row['f1_macro']:.3f}",
+        f"Leading model by macro F1: {p6['best_model']} - accuracy {best_row['accuracy']:.1%}, macro F1 {best_row['f1_macro']:.3f}",
         f"ROC-AUC {best_row['roc_auc_ovr']:.3f}, Cohen's kappa {best_row['cohens_kappa']:.3f}",
         f"Naive Bayes is significantly worse (McNemar p < 0.001)",
-        f"SVM vs Logistic Regression: no significant difference",
+        f"SVM vs Logistic Regression: statistically tied (p = {next(r['p_value'] for r in p6['mcnemar'] if {r['model_a'], r['model_b']} == {'Linear SVM','Logistic Regression'}):.2f})",
         f"Neutral is over-predicted; positive is the easiest class",
     ], number=9)
 
@@ -1106,6 +1153,42 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "Limits: label noise, one domain, no metadata, no transformer baseline",
         "Next: verified annotations, XLM-R baseline, aspect-based sentiment, dashboard",
     ], number=12)
+
+    # Speaker notes: one per slide, with the student responsible for presenting it.
+    # Instruction §10 grades the oral defence, and every member must be able to
+    # answer questions on any part, so the notes name the owner and the key point.
+    notes = [
+        "Presenter: all (Student 1 leads). Introduce the group and the headline result. "
+        "Be precise about the domain: these are food and restaurant comments, not all "
+        "Cambodian public opinion.",
+        "Presenter: Student 1 (Part 1). Explain why reading comments manually does not scale "
+        "and why an interpretable classical model is the right tool at this stage.",
+        "Presenter: Student 1. Read the three research questions aloud; RQ2 is about the text "
+        "representation as much as about the algorithm.",
+        "Presenter: Student 1 (Part 2). State plainly that the raw file has only two columns; "
+        "this limits attribute analysis and is listed as a limitation, not hidden.",
+        "Presenter: Student 2 (Part 3) and Student 3 (Part 4). Walk the pipeline left to "
+        "right. Emphasise that TF-IDF is fitted on the training split only, to avoid leakage.",
+        "Presenter: Student 2. Explain duplicate and label-conflict removal, and why the true "
+        "class balance is 45/38/17 rather than the artificial 1:1:1 in the raw file.",
+        f"Presenter: Student 3. This is the key finding. scikit-learn's default tokenizer was "
+        f"cutting Khmer words at the first vowel; fixing it raised word features from "
+        f"{repr_f1['word_default']:.3f} to {repr_f1['word']:.3f}, and the union reached "
+        f"{repr_f1['union']:.3f} macro F1.",
+        "Presenter: Student 4. Explain Naive Bayes, Linear SVM and Logistic Regression in one "
+        "sentence each, then the tuning protocol: 3-fold CV on the training split only.",
+        f"Presenter: Student 5. Report the leading model, then say explicitly that it is "
+        f"statistically tied with Logistic Regression. Quote the majority-class baseline "
+        f"({p6['baseline']['accuracy']:.1%}) so the {best_row['accuracy']:.1%} has a reference point.",
+        "Presenter: Student 5. Neutral has high recall but lower precision; most errors sit at "
+        "small decision margins, which is what makes human review viable.",
+        "Presenter: Student 6. Point at the strongest patterns per class and connect them to "
+        "the Part 4 log-odds analysis; the two independent methods agree.",
+        "Presenter: all (Student 1 closes). Repeat the baseline, the three main limitations and "
+        "the next steps. Invite questions on any part; any member may answer.",
+    ]
+    for slide, text in zip(prs.slides, notes):
+        slide.notes_slide.notes_text_frame.text = text
 
     path = REPORT / "Khmer_Sentiment_Slides.pptx"
     prs.save(path)

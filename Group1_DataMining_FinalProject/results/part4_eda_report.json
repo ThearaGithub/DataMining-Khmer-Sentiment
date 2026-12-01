@@ -105,11 +105,11 @@
         6.48
       ],
       [
-        "ខណ្ឌ",
+        "ប្រាំបី",
         6.408
       ],
       [
-        "ប្រាំបី",
+        "ខណ្ឌ",
         6.408
       ],
       [
@@ -121,12 +121,16 @@
         6.248
       ],
       [
+        "វិថី",
+        6.157
+      ],
+      [
         "ប្រវត្តិសាស្ត្រ",
         6.157
       ],
       [
-        "វិថី",
-        6.157
+        "សាងសង់",
+        6.057
       ],
       [
         "ការប្រើប្រាស់",
@@ -134,10 +138,6 @@
       ],
       [
         "កំពង់ធំ",
-        6.057
-      ],
-      [
-        "សាងសង់",
         6.057
       ],
       [
@@ -155,11 +155,11 @@
         3.383
       ],
       [
-        "ស្រស់ស្អាត",
+        "រ៉ូមែនទិច",
         3.036
       ],
       [
-        "រ៉ូមែនទិច",
+        "ស្រស់ស្អាត",
         3.036
       ],
       [
@@ -179,11 +179,11 @@
         2.805
       ],
       [
-        "នៃណ៍",
+        "ប៉ាតា",
         2.805
       ],
       [
-        "ប៉ាតា",
+        "នៃណ៍",
         2.805
       ],
       [
@@ -191,12 +191,21 @@
         2.714
       ],
       [
-        "សរសេីរ",
+        "ជ័យជម្នះ",
         2.614
       ]
     ]
   },
   "representation_comparison": [
+    {
+      "representation": "word_default",
+      "features": 11456,
+      "accuracy_mean": 0.6205,
+      "accuracy_std": 0.0047,
+      "f1_macro_mean": 0.5999,
+      "f1_macro_std": 0.0045,
+      "fit_seconds": 0.79
+    },
     {
       "representation": "word",
       "features": 41546,
@@ -204,7 +213,7 @@
       "accuracy_std": 0.003,
       "f1_macro_mean": 0.8108,
       "f1_macro_std": 0.0037,
-      "fit_seconds": 1.98
+      "fit_seconds": 1.64
     },
     {
       "representation": "char",
@@ -213,7 +222,7 @@
       "accuracy_std": 0.0023,
       "f1_macro_mean": 0.8069,
       "f1_macro_std": 0.003,
-      "fit_seconds": 7.28
+      "fit_seconds": 5.79
     },
     {
       "representation": "union",
@@ -222,7 +231,7 @@
       "accuracy_std": 0.0034,
       "f1_macro_mean": 0.8183,
       "f1_macro_std": 0.0044,
-      "fit_seconds": 10.03
+      "fit_seconds": 7.3
     }
   ],
   "feature_selection": {
@@ -233,7 +242,7 @@
     "retained_pct": 28.48,
     "accuracy_mean": 0.8286,
     "f1_macro_mean": 0.8189,
-    "fit_seconds": 9.18
+    "fit_seconds": 7.05
   },
   "language_counts": {
     "Khmer": 17713,

@@ -31,9 +31,8 @@ python src/07_report.py         # Parts 1+8 — HTML + PDF + PPTX
 
 Order matters: `05` and `06` both consume `results/part5_holdout.npz` written by
 `04`; the report consumes every `results/*.json` and every `figures/*.png`.
-Re-running `05`/`06` without `04` silently reuses stale predictions (this has
-happened: `part6` reported 0.8132 while the npz gave 0.8348). If `part5` and
-`part6` numbers disagree, `part6` is stale. If you change the set of
+Re-running `05`/`06` without `04` silently reuses stale predictions; if the
+`part5` and `part6` numbers disagree, `part6` is stale. If you change the set of
 representations in Part 4, rerun `03` before `07` — the report indexes the
 representation rows by key and raises `KeyError` otherwise.
 
@@ -54,15 +53,15 @@ keeps the default as the `word_default` control condition — do not "fix" it.
 Part 4 result (LinearSVC, 3-fold CV, macro F1): word 0.811, char 0.807, union
 0.818. The union wins, and word beats char once the tokenizer is correct.
 
-`README.md`'s headline table is stale (claims character-only is best and beats
-word by ~0.21). Trust `results/*.json`, never copy numbers from the README.
+`README.md`'s headline table is maintained by hand. When the pipeline changes,
+re-check it against `results/*.json`; the JSON is the source of truth.
 
 ## Report generation is only half-automatic
 
 `src/07_report.py` is a hand-written HTML template. Only f-string numbers come
 from `results/*.json`; **the prose is literal**. Rerunning the pipeline updates
 tables and leaves conclusions untouched. After changing a modelling decision,
-grep the prose (it still says "character n-grams" in RQ2/§8.1) and edit it.
+grep the prose for the old claim and edit it.
 
 PDF export shells out to headless Chrome (probes `chrome`, the Program Files
 paths, `/usr/bin/google-chrome`, the macOS path); if not found it prints the

@@ -57,13 +57,13 @@
     <div class="cover">
       <div class="kicker">Data Mining - Final Group Project</div>
       <h1>Sentiment Analysis of Khmer Social-Media Comments</h1>
-      <h2>A Data-Mining Approach to Public Opinion in Cambodia</h2>
+      <h2>A Data-Mining Approach to Khmer Comment Sentiment</h2>
       <div class="meta">
         <b>Group:</b> Group 1 (rename to your official group name)<br>
         <b>Group members:</b> Student 1, Student 2, Student 3, Student 4,<br>
         Student 5, Student 6<br>
         <b>Course:</b> Data Mining - Final Group Project<br>
-        <b>Software:</b> Python 3.13 (Pandas, NumPy, Matplotlib, scikit-learn)<br>
+        <b>Software:</b> Python 3.14 (pandas, NumPy, Matplotlib, scikit-learn)<br>
         <b>Date:</b> December 2026
       </div>
     </div>
@@ -82,16 +82,19 @@
         <li>Appendix A – Repository and Reproducibility</li>
         <li>Appendix B – Submission Checklist</li>
       </ol>
-      <div class="box"><b>Summary of results.</b> The tuned Linear SVM on character n-gram
-      TF-IDF reached <b>81.3% accuracy</b> and a <b>macro F1 of 0.8083</b> on
-      3,741 held-out comments. Character n-gram features improved macro F1 by
-      <b>+0.207</b> over word-level features, and the two linear models are statistically
-      indistinguishable (McNemar p = 0.81). All numbers in this report are produced by
-      the code in <code>src/</code>; none are hand-entered.</div>
+      <div class="box"><b>Summary of results.</b> The tuned linear SVM on a union of word and
+      character TF-IDF features reached <b>83.5% accuracy</b> and a <b>macro F1 of
+      0.8297</b> on 3,741 held-out comments, against a majority-class baseline of
+      <b>45.1%</b>. Two findings drive the project: scikit-learn's default tokenizer
+      destroys Khmer words (macro F1 0.600), and correcting it lifts word features
+      to 0.811; the word + character union then reaches 0.818, the best of the four
+      representations compared. The two linear models remain statistically indistinguishable
+      (McNemar p = 0.65). All numbers in this report are produced by the code in
+      <code>src/</code>; none are hand-entered.</div>
     </div>
     <div class="content">
       <h1 class="part">Part 1 – Project Introduction and Problem Definition</h1>
-      <p><b>Title:</b> Sentiment Analysis of Khmer Social-Media Comments – A Data-Mining Approach to Public Opinion in Cambodia</p>
+      <p><b>Title:</b> Sentiment Analysis of Khmer Social-Media Comments – A Data-Mining Approach to Khmer Comment Sentiment</p>
 
       <h2>1.1 Background</h2>
       <p>Cambodia has one of the fastest-growing digital populations in Southeast Asia, and
@@ -206,6 +209,11 @@
 <tr><td><code>text</code></td><td>Categorical (unstructured text)</td><td>A Khmer comment / review sentence. Words are already separated by spaces (Khmer word segmentation applied), so the text is a sequence of segmented tokens rather than raw script.</td></tr>
 <tr><td><code>label</code></td><td>Ordinal / class label (target)</td><td>Overall sentiment polarity of the comment: negative &lt; neutral &lt; positive. Three balanced classes, 1/3 of the raw rows each.</td></tr>
 </tbody></table>
+      <p>The raw file has only these two columns. Part 3 additionally derives numeric and
+      categorical attributes for analysis – <code>char_len</code>, <code>token_count</code>,
+      exclamation and question counts, and a <code>language</code> flag (Khmer / Latin-only /
+      Mixed). They are used for exploratory analysis and error slicing only, never as model
+      input, so the classifier remains a pure text model.</p>
 
       <h2>2.4 Basic statistical summary</h2>
       <p>Comment length is strongly right-skewed: mean 130.5 characters,
@@ -215,7 +223,7 @@
       comments.</p>
 
       <h2>2.5 Initial exploratory analysis</h2>
-      <figure><img src="file:///C:/Users/USER/Desktop/Data%20Mining/Group1_DataMining_FinalProject/figures/part2_initial_eda.png" alt="Figure 2.1 – Class distribution and comment-length distribution of the raw dataset. The spike at 600 is the clipping applied for readability."><figcaption>Figure 2.1 – Class distribution and comment-length distribution of the raw dataset. The spike at 600 is the clipping applied for readability.</figcaption></figure>
+      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part2_initial_eda.png" alt="Figure 2.1 – Class distribution and comment-length distribution of the raw dataset. The spike at 600 is the clipping applied for readability."><figcaption>Figure 2.1 – Class distribution and comment-length distribution of the raw dataset. The spike at 600 is the clipping applied for readability.</figcaption></figure>
 
       <h2>2.6 Data-quality problems identified</h2>
       <ul><li>6,897 duplicate comment texts (26.9% of rows).</li><li>10,746 rows share a text with another row; some of those share the same text with a different label (label conflicts).</li><li>The raw file is exactly balanced (8,556 rows per class) while the de-duplicated data is not, so the balance was produced by resampling - duplicates must be removed before modelling.</li><li>Labels are crowdsourced/weakly annotated: a number of comments carry the wrong polarity (labels are noisy), which caps achievable accuracy.</li><li>No metadata (platform, date, author, likes). Only text + label are published, so no user can be re-identified.</li></ul>
@@ -293,7 +301,7 @@
 </tbody></table>
 
       <h2>3.7 Before-and-after comparison</h2>
-      <figure><img src="file:///C:/Users/USER/Desktop/Data%20Mining/Group1_DataMining_FinalProject/figures/part3_before_after.png" alt="Figure 3.1 – Class distribution, comment-length distribution and rows removed per class after preprocessing."><figcaption>Figure 3.1 – Class distribution, comment-length distribution and rows removed per class after preprocessing.</figcaption></figure>
+      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part3_before_after.png" alt="Figure 3.1 – Class distribution, comment-length distribution and rows removed per class after preprocessing."><figcaption>Figure 3.1 – Class distribution, comment-length distribution and rows removed per class after preprocessing.</figcaption></figure>
       <p>Cleaning kept 72.87% of the rows but changed the class distribution from
       exactly balanced to 8,438 positive /
       7,158 negative /
@@ -308,11 +316,16 @@
       <p>A classifier needs numeric vectors, while the data is raw Khmer text. The transformation
       applied is <b>TF-IDF weighting</b> of n-grams: each comment becomes a sparse vector whose
       values grow with how often a pattern occurs in the comment and shrink with how common the
-      pattern is in the corpus. Two representations were built and compared:</p>
+      pattern is in the corpus. Four representations were built and compared; the first is a
+      deliberate control for scikit-learn's Khmer-destroying default tokenizer:</p>
       <ul>
-        <li><b>Word 1–2 grams</b> – the dataset already separates words with spaces, so this is
-        the natural tokenisation. Sublinear TF (<code>1+log tf</code>) reduces the dominance of
-        repeated words.</li>
+        <li><b>Word 1–2 grams, sklearn default tokenizer</b> – the naive baseline. Its token
+        pattern treats only <code>\w</code> characters as part of a word, and Khmer combining
+        vowels and subscripts are not <code>\w</code>, so each word is cut at its first vowel.
+        This representation is kept only to measure that damage.</li>
+        <li><b>Word 1–2 grams, Khmer-safe tokenizer</b> – splitting on whitespace only. The
+        dataset already separates words with spaces, so this is the natural tokenisation.
+        Sublinear TF (<code>1+log tf</code>) reduces the dominance of repeated words.</li>
         <li><b>Character 2–5 grams</b> (<code>char_wb</code>) – sliding character windows. Khmer
         writes without spaces and uses prefixes, infixes and particles that word tokenisation
         splits apart; character windows capture these sub-word units and are robust to spelling
@@ -321,10 +334,12 @@
       </ul>
       <p>No scaling was applied on top of TF-IDF: the vectors are already L2-normalised by
       scikit-learn, and the linear models used in Part 5 do not require further
-      standardisation.</p>
+      standardisation. The three class labels are strings in the CSV; scikit-learn encodes them
+      to integers internally, so no manual ordinal encoding is needed and no ordering between
+      the classes is implied.</p>
 
       <h2>4.2 Class distribution and length</h2>
-      <figure><img src="file:///C:/Users/USER/Desktop/Data%20Mining/Group1_DataMining_FinalProject/figures/part4_class_and_length.png" alt="Figure 4.1 – Class balance, comment length by class, and language mix of the cleaned data."><figcaption>Figure 4.1 – Class balance, comment length by class, and language mix of the cleaned data.</figcaption></figure>
+      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part4_class_and_length.png" alt="Figure 4.1 – Class balance, comment length by class, and language mix of the cleaned data."><figcaption>Figure 4.1 – Class balance, comment length by class, and language mix of the cleaned data.</figcaption></figure>
       <p>Comment length differs strongly by class (Kruskal–Wallis H = 2352.4,
       p &lt; 0.001): neutral comments are short and factual
       (median 31 characters) while positive comments are long
@@ -338,19 +353,19 @@
 <th>Class</th>
 <th>Ten most distinctive words (log-odds vs. the other classes)</th>
 </tr></thead><tbody>
-<tr><td>negative</td><td>mi · ងែង · អញ · ង៉ែង · ជេ · gg · mii · ដៀល · ជេរ · ah</td></tr>
-<tr><td>neutral</td><td>ប្រាំបួន · ប្រាំពីរ · ប្រាំបី · ខណ្ឌ · រថយន្ត · រាជធានី · ប្រវត្តិសាស្ត្រ · វិថី · កំពង់ធំ · សាងសង់</td></tr>
-<tr><td>positive</td><td>រស់ជាតិ · រើក · ស្រស់ស្អាត · រ៉ូមែនទិច · ចំណាំង · អ៊ែម · ទទួលណ៍ · នៃណ៍ · ប៉ាតា · អាកោ</td></tr>
+<tr><td>negative</td><td>ងែង · អញ · ង៉ែង · ជេ · ដៀល · ជេរ · ភ្លើ · ចោរ · ក្ដា · ខ្ជះខ្ជាយ</td></tr>
+<tr><td>neutral</td><td>ប្រាំបួន · ប្រាំពីរ · ប្រាំបី · ខណ្ឌ · រថយន្ត · រាជធានី · វិថី · ប្រវត្តិសាស្ត្រ · សាងសង់ · ការប្រើប្រាស់</td></tr>
+<tr><td>positive</td><td>រស់ជាតិ · រើក · រ៉ូមែនទិច · ស្រស់ស្អាត · ចំណាំង · អ៊ែម · ទទួលណ៍ · អាកោ · ប៉ាតា · នៃណ៍</td></tr>
 </tbody></table>
       <p>The log-odds ratio with an informative Dirichlet prior compares each word against the rest
       of the corpus. Negative comments are dominated by direct criticism and informal pronouns
       (<i>ខក</i> “disappointed”, <i>អញ</i> “I/me”, <i>មិន</i> “not”); neutral comments contain
       descriptive, place-like vocabulary (districts, roads, numbers); positive comments contain
       evaluation words (<i>ល្អ</i> “good”, <i>ស្រស់ស្អាត</i> “beautiful”).</p>
-      <figure><img src="file:///C:/Users/USER/Desktop/Data%20Mining/Group1_DataMining_FinalProject/figures/part4_distinctive_words.png" alt="Figure 4.2 – Ten most distinctive words per class (log-odds against the other classes)."><figcaption>Figure 4.2 – Ten most distinctive words per class (log-odds against the other classes).</figcaption></figure>
+      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part4_distinctive_words.png" alt="Figure 4.2 – Ten most distinctive words per class (log-odds against the other classes)."><figcaption>Figure 4.2 – Ten most distinctive words per class (log-odds against the other classes).</figcaption></figure>
 
       <h2>4.4 Feature-engineering decision</h2>
-      <p>The three representations were compared with the same classifier (Linear SVM, 3-fold
+      <p>The four representations were compared with the same classifier (Linear SVM, 3-fold
       cross-validation) so that only the features differ:</p>
       <table class="data">
 <thead><tr>
@@ -359,21 +374,35 @@
 <th>CV accuracy</th>
 <th>CV macro F1</th>
 </tr></thead><tbody>
-<tr><td>Word 1–2 grams</td><td>11,456</td><td>0.6205</td><td>0.5999</td></tr>
+<tr><td>Word 1–2 grams (sklearn default tokenizer)</td><td>11,456</td><td>0.6205</td><td>0.5999</td></tr>
+<tr><td>Word 1–2 grams (Khmer-safe tokenizer)</td><td>41,546</td><td>0.8231</td><td>0.8108</td></tr>
 <tr><td>Character 2–5 grams</td><td>28,689</td><td>0.8143</td><td>0.8069</td></tr>
-<tr><td>Word + character union</td><td>40,145</td><td>0.8063</td><td>0.7984</td></tr>
+<tr><td>Word + character union</td><td>70,235</td><td>0.8280</td><td>0.8183</td></tr>
 </tbody></table>
-      <figure><img src="file:///C:/Users/USER/Desktop/Data%20Mining/Group1_DataMining_FinalProject/figures/part4_representation_comparison.png" alt="Figure 4.3 – Cross-validated accuracy and macro F1 for the three text representations."><figcaption>Figure 4.3 – Cross-validated accuracy and macro F1 for the three text representations.</figcaption></figure>
-      <p>Character n-grams win by a wide margin
-      (0.807
-      vs 0.600
-      macro F1) and need only
-      28,689
-      features when each vectoriser is fitted on the whole cleaned dataset (the
-      training split used in Part 5 learns
-      26,215, and that is the model that is kept). The union adds no benefit and triples the training time, so character 2–5 grams are
-      adopted for Part 5. This is the central transformation insight of the project: for Khmer,
-      choosing the right <i>unit</i> of text matters more than adding more features.</p>
+      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part4_representation_comparison.png" alt="Figure 4.3 – Cross-validated accuracy and macro F1 for the four text representations."><figcaption>Figure 4.3 – Cross-validated accuracy and macro F1 for the four text representations.</figcaption></figure>
+      <p>The <b>word + character union</b> is the strongest representation
+      (0.818 macro F1), ahead of word-only (0.811) and
+      character-only (0.807). The decisive result, however, is the control
+      condition: with scikit-learn's default tokenizer word features score only
+      0.600, so the tokenizer alone is worth
+      +0.211 macro F1 – larger than the gap between the
+      best and the worst classifier in Part 6. The union is therefore adopted for Part 5
+      (61,524 features on the training split): it keeps the word view
+      and the character view, which capture complementary evidence. The central transformation
+      insight is that, for Khmer, getting the <i>unit</i> of text right matters more than adding
+      more features.</p>
+
+      <h2>4.5 Feature selection</h2>
+      <p>To test whether the 70,235-feature union
+      carries redundant signal, a chi-square <code>SelectKBest(k=20,000)</code> step was added
+      <i>inside</i> the cross-validation pipeline, so the ranking is fitted on each training fold
+      only and never sees the held-out fold. It keeps
+      28.48% of the features and scores
+      0.8286 accuracy /
+      0.8189 macro F1 – indistinguishable from the full
+      union's 0.8183 macro F1. Most features are
+      therefore redundant, and the full union is retained in Part 5 because training is cheap and
+      selection adds a tuning knob without a measurable gain.</p>
     </div>
     <div class="content">
       <h1 class="part">Part 5 – Data Mining Algorithm Implementation</h1>
@@ -402,11 +431,13 @@
       when a confidence score is needed (for example to route uncertain comments to a human).</p>
 
       <h2>5.2 Configuration and tuning</h2>
-      <p>All models share the same feature pipeline:
-      <b>TF-IDF char_wb</b>, n-grams
-      2–5,
+      <p>All models share the same feature pipeline –
+      <b>TF-IDF word(1-2) + char_wb(2-5) union</b> – word 1–2 grams with
+      <code>min_df=2</code> and
+      <code>token_pattern=[^\s]+</code>, character
+      2–5 grams with
       <code>min_df=3</code>, sublinear TF →
-      <b>26,215 features</b>. The data was split once into
+      <b>61,524 features</b>. The data was split once into
       <b>14,963 training</b> and <b>3,741 test</b> comments
       (80/20, stratified, <code>random_state=42</code>). Hyper-parameters were tuned with 3-fold
       cross-validation <i>on the training split only</i>; the test split was never seen during
@@ -439,14 +470,14 @@
 <th>Macro recall</th>
 <th>CV macro F1</th>
 </tr></thead><tbody>
-<tr><td>Naive Bayes</td><td>0.7299 ± 0.0066</td><td>0.7136</td><td>0.7312</td><td>0.7153 ± 0.0062</td></tr>
-<tr><td>Linear SVM</td><td>0.8204 ± 0.0041</td><td>0.8038</td><td>0.8239</td><td>0.8123 ± 0.0051</td></tr>
-<tr><td>Logistic Regression</td><td>0.8097 ± 0.0037</td><td>0.7895</td><td>0.8230</td><td>0.8015 ± 0.0039</td></tr>
+<tr><td>Naive Bayes</td><td>0.7551 ± 0.0053</td><td>0.7380</td><td>0.7610</td><td>0.7416 ± 0.0048</td></tr>
+<tr><td>Linear SVM</td><td>0.8352 ± 0.0036</td><td>0.8199</td><td>0.8330</td><td>0.8258 ± 0.0046</td></tr>
+<tr><td>Logistic Regression</td><td>0.8311 ± 0.0050</td><td>0.8120</td><td>0.8369</td><td>0.8221 ± 0.0049</td></tr>
 </tbody></table>
       <p>The ranking is already stable inside the training data: the two linear models are close
-      (0.813 vs 0.812 accuracy), and Naive Bayes is roughly ten
+      (0.835 vs 0.833 accuracy), and Naive Bayes is roughly ten
       points behind. Training is cheap – the slowest model needs about
-      14 seconds – so the
+      15 seconds – so the
       comparison could be repeated on new data at no real cost.</p>
     </div>
     <div class="content">
@@ -485,10 +516,15 @@
 <th>Cohen&#x27;s kappa</th>
 <th>MCC</th>
 </tr></thead><tbody>
-<tr><td><b>Naive Bayes</b></td><td>0.7354</td><td>0.7247</td><td>0.7404</td><td><b>0.7220</b></td><td>0.7336</td><td>0.8998</td><td>0.5797</td><td>0.5871</td></tr>
-<tr><td><b>Linear SVM</b></td><td>0.8132</td><td>0.8006</td><td>0.8182</td><td><b>0.8083</b></td><td>0.8133</td><td>0.9368</td><td>0.7022</td><td>0.7026</td></tr>
-<tr><td><b>Logistic Regression</b></td><td>0.8121</td><td>0.7936</td><td>0.8282</td><td><b>0.8063</b></td><td>0.8128</td><td>0.9388</td><td>0.7037</td><td>0.7057</td></tr>
+<tr><td><b>Naive Bayes</b></td><td>0.7602</td><td>0.7473</td><td>0.7719</td><td><b>0.7489</b></td><td>0.7601</td><td>0.9175</td><td>0.6214</td><td>0.6279</td></tr>
+<tr><td><b>Linear SVM</b></td><td>0.8348</td><td>0.8248</td><td>0.8353</td><td><b>0.8297</b></td><td>0.8349</td><td>0.9456</td><td>0.7357</td><td>0.7359</td></tr>
+<tr><td><b>Logistic Regression</b></td><td>0.8332</td><td>0.8183</td><td>0.8431</td><td><b>0.8287</b></td><td>0.8336</td><td>0.9488</td><td>0.7352</td><td>0.7360</td></tr>
 </tbody></table>
+      <p><b>Reference point.</b> Always predicting the majority class
+      (“positive”, 45.11% of the training split)
+      scores 0.4512 accuracy and 0.2073 macro F1 on the
+      same test comments. The best model adds <b>38.4 accuracy points</b> over this trivial
+      baseline, so the result reflects learned signal rather than class imbalance.</p>
 
       <h2>6.3 Per-class performance</h2>
       <table class="data">
@@ -500,29 +536,29 @@
 <th>F1</th>
 <th>Support</th>
 </tr></thead><tbody>
-<tr><td>Naive Bayes</td><td>negative</td><td>0.8281</td><td>0.6054</td><td>0.6995</td><td>1,432</td></tr>
-<tr><td>Naive Bayes</td><td>neutral</td><td>0.6069</td><td>0.7907</td><td>0.6867</td><td>621</td></tr>
-<tr><td>Naive Bayes</td><td>positive</td><td>0.7390</td><td>0.8252</td><td>0.7797</td><td>1,688</td></tr>
-<tr><td>Linear SVM</td><td>negative</td><td>0.8097</td><td>0.7786</td><td>0.7939</td><td>1,432</td></tr>
-<tr><td>Linear SVM</td><td>neutral</td><td>0.7489</td><td>0.8454</td><td>0.7943</td><td>621</td></tr>
-<tr><td>Linear SVM</td><td>positive</td><td>0.8431</td><td>0.8306</td><td>0.8368</td><td>1,688</td></tr>
-<tr><td>Logistic Regression</td><td>negative</td><td>0.8170</td><td>0.7703</td><td>0.7930</td><td>1,432</td></tr>
-<tr><td>Logistic Regression</td><td>neutral</td><td>0.6992</td><td>0.8986</td><td>0.7865</td><td>621</td></tr>
-<tr><td>Logistic Regression</td><td>positive</td><td>0.8644</td><td>0.8158</td><td>0.8394</td><td>1,688</td></tr>
+<tr><td>Naive Bayes</td><td>negative</td><td>0.8541</td><td>0.6501</td><td>0.7383</td><td>1,432</td></tr>
+<tr><td>Naive Bayes</td><td>neutral</td><td>0.6167</td><td>0.8422</td><td>0.7120</td><td>621</td></tr>
+<tr><td>Naive Bayes</td><td>positive</td><td>0.7709</td><td>0.8235</td><td>0.7963</td><td>1,688</td></tr>
+<tr><td>Linear SVM</td><td>negative</td><td>0.8340</td><td>0.8142</td><td>0.8240</td><td>1,432</td></tr>
+<tr><td>Linear SVM</td><td>neutral</td><td>0.7853</td><td>0.8422</td><td>0.8127</td><td>621</td></tr>
+<tr><td>Linear SVM</td><td>positive</td><td>0.8551</td><td>0.8495</td><td>0.8523</td><td>1,688</td></tr>
+<tr><td>Logistic Regression</td><td>negative</td><td>0.8336</td><td>0.8045</td><td>0.8188</td><td>1,432</td></tr>
+<tr><td>Logistic Regression</td><td>neutral</td><td>0.7517</td><td>0.8873</td><td>0.8139</td><td>621</td></tr>
+<tr><td>Logistic Regression</td><td>positive</td><td>0.8696</td><td>0.8377</td><td>0.8533</td><td>1,688</td></tr>
 </tbody></table>
       <p>The neutral class is the hardest to <i>pin down</i>: for the SVM its precision is only
-      0.749
+      0.785
       while its recall is
-      0.845.
+      0.842.
       The models find most neutral comments yet also label some positive and negative comments as
       neutral. Positive is the easiest class, with F1
-      0.837
+      0.852
       for the SVM, because evaluation words such as <i>ល្អ</i> (good) and <i>ឆ្ងាញ់</i> (delicious)
       are strong and frequent cues.</p>
 
       <h2>6.4 Confusion matrices</h2>
-      <figure><img src="file:///C:/Users/USER/Desktop/Data%20Mining/Group1_DataMining_FinalProject/figures/part6_confusion_matrices.png" alt="Figure 6.1 – Confusion matrices on the held-out test set for the three classifiers."><figcaption>Figure 6.1 – Confusion matrices on the held-out test set for the three classifiers.</figcaption></figure>
-      <figure><img src="file:///C:/Users/USER/Desktop/Data%20Mining/Group1_DataMining_FinalProject/figures/part6_model_comparison.png" alt="Figure 6.2 – Accuracy, macro F1 and weighted F1 of the three classifiers."><figcaption>Figure 6.2 – Accuracy, macro F1 and weighted F1 of the three classifiers.</figcaption></figure>
+      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part6_confusion_matrices.png" alt="Figure 6.1 – Confusion matrices on the held-out test set for the three classifiers."><figcaption>Figure 6.1 – Confusion matrices on the held-out test set for the three classifiers.</figcaption></figure>
+      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part6_model_comparison.png" alt="Figure 6.2 – Accuracy, macro F1 and weighted F1 of the three classifiers."><figcaption>Figure 6.2 – Accuracy, macro F1 and weighted F1 of the three classifiers.</figcaption></figure>
 
       <h2>6.5 Statistical comparison</h2>
       <table class="data">
@@ -533,30 +569,33 @@
 <th>p-value</th>
 <th>Significant (α = 0.05)</th>
 </tr></thead><tbody>
-<tr><td>Naive Bayes vs Linear SVM</td><td>212</td><td>503</td><td>0.0000</td><td>Yes</td></tr>
-<tr><td>Naive Bayes vs Logistic Regression</td><td>226</td><td>513</td><td>0.0000</td><td>Yes</td></tr>
-<tr><td>Linear SVM vs Logistic Regression</td><td>81</td><td>77</td><td>0.8115</td><td>No</td></tr>
+<tr><td>Naive Bayes vs Linear SVM</td><td>202</td><td>481</td><td>0.0000</td><td>Yes</td></tr>
+<tr><td>Naive Bayes vs Logistic Regression</td><td>191</td><td>464</td><td>0.0000</td><td>Yes</td></tr>
+<tr><td>Linear SVM vs Logistic Regression</td><td>63</td><td>57</td><td>0.6483</td><td>No</td></tr>
 </tbody></table>
       <p>The McNemar test compares the two models only on the comments where they disagree.
       Naive Bayes is significantly worse than both linear models (p &lt; 0.001), but the SVM and
-      Logistic Regression difference is not significant (p = 0.81).
+      Logistic Regression difference is not significant (p = 0.65).
       In other words, the extra complexity of Logistic Regression buys nothing measurable on this
       dataset; its advantage is probability output, not accuracy.</p>
 
       <h2>6.6 Best model and interpretation</h2>
-      <p>The best model is the <b>Linear SVM</b>: accuracy
-      <b>0.8132</b>, macro F1 <b>0.8083</b>,
-      ROC-AUC 0.9368, kappa 0.7022. The gap between
-      accuracy and macro F1 is small (+0.0049), which
+      <p>By macro F1, the leading model is the <b>Linear SVM</b>: accuracy
+      <b>0.8348</b>, macro F1 <b>0.8297</b>,
+      ROC-AUC 0.9456, kappa 0.7357. The gap between
+      accuracy and macro F1 is small (+0.0051), which
       indicates that performance is spread reasonably evenly across the three classes rather than
       concentrated in the two large ones.</p>
+      <p><b>How strong is that claim?</b> Linear SVM has the highest macro-F1, but it is statistically indistinguishable from Logistic Regression (exact McNemar, p &gt;= 0.05). We therefore report a tie rather than claiming one algorithm is definitively better. We keep the SVM as the reference
+      model because it trains fastest and its feature weights are directly interpretable, while
+      Logistic Regression remains the better choice when calibrated probabilities are needed.</p>
       <p><b>Advantages:</b> fast to train and predict, works directly on sparse TF-IDF, few
       hyper-parameters, interpretable through feature weights, and robust in
-      26,215-dimensional space.</p>
+      61,524-dimensional space.</p>
       <p><b>Limitations:</b> the model is linear, so it cannot represent interactions such as
       negation plus intensifier unless those exact n-grams appear in training; it has no notion of
       word order beyond 5-character windows; and it cannot explain <i>why</i> a comment is
-      positive beyond pointing at character patterns.</p>
+      positive beyond pointing at word and character patterns.</p>
       <p><b>Why performance is not higher:</b> (i) label noise from crowdsourced annotation,
       visible in Part 7 where confidently misclassified comments are often genuinely ambiguous;
       (ii) very short comments with no context; (iii) inherent class overlap between
@@ -567,21 +606,25 @@
       <h1 class="part">Part 7 – Results Visualization and Knowledge Discovery</h1>
 
       <h2>7.1 What the model learned</h2>
-      <figure><img src="file:///C:/Users/USER/Desktop/Data%20Mining/Group1_DataMining_FinalProject/figures/part7_top_features.png" alt="Figure 7.1 – Strongest character n-gram patterns per class in the trained linear SVM."><figcaption>Figure 7.1 – Strongest character n-gram patterns per class in the trained linear SVM.</figcaption></figure>
-      <p>The patterns are linguistically meaningful. <b>Negative</b> is driven by
-      <i>ខក</i> (“disappointed”), <i>អញ</i> (blunt first-person pronoun), <i>មិន</i> (“not”),
-      <i>ដៀល</i> (“mock”) and <i>ខ្លាច</i> (“afraid”); <b>positive</b> by <i>ល្អ</i> (“good”),
-      <i>ស្អាត</i> (“beautiful”), <i>ឆ្ងាញ់</i> (“delicious”) and <i>ទំនង</i> (“reasonable,
-      attractive”). This matches the word-level log-odds in Part 4 and gives confidence that the
-      model uses sentiment-bearing language rather than dataset artefacts.</p>
+      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part7_top_features.png" alt="Figure 7.1 – Strongest word and character TF-IDF patterns per class in the trained linear SVM (branch prefixes removed)."><figcaption>Figure 7.1 – Strongest word and character TF-IDF patterns per class in the trained linear SVM (branch prefixes removed).</figcaption></figure>
+      <p>The patterns are linguistically meaningful. <b>Negative</b> is driven by negation
+      combined with an evaluation (<i>មិន ល្អ</i> “not good”, <i>អត់ ឆ្ងាញ់</i> “not delicious”,
+      <i>ញ៊ាំ ទេ</i> “not tasty”) and by blunt pronouns and verbs (<i>អញ</i>, <i>ដៀល</i> “mock”,
+      <i>ជេរ</i> “insult”); <b>positive</b> by evaluation words (<i>ល្អ</i> “good”,
+      <i>ឆ្ងាញ់</i> “delicious”, <i>ទំនង</i> “reasonable/attractive”, <i>អស្ចារ្យ</i> “amazing”).
+      <b>Neutral</b>'s strongest patterns are hedged or descriptive bigrams (<i>ឆ្ងាយ ណាស់</i>
+      “very far”, <i>ជា ឈ្មោះ</i> “named”, <i>នៅ នេះ</i> “here”), consistent with neutral acting
+      as a residual “no explicit verdict” class. This agrees with the independent word-level
+      log-odds analysis in Part 4, so the model is reacting to sentiment-bearing language rather
+      than to dataset artefacts.</p>
 
       <h2>7.2 Class distribution and confidence</h2>
-      <figure><img src="file:///C:/Users/USER/Desktop/Data%20Mining/Group1_DataMining_FinalProject/figures/part7_distribution_and_margin.png" alt="Figure 7.2 – Actual vs. predicted class distribution, and the SVM decision margin for correct and wrong predictions."><figcaption>Figure 7.2 – Actual vs. predicted class distribution, and the SVM decision margin for correct and wrong predictions.</figcaption></figure>
+      <figure><img src="file:///C:/Theara/YEAR%203/SEMESTER%201/DM/Data%20Mining/Group1_DataMining_FinalProject/figures/part7_distribution_and_margin.png" alt="Figure 7.2 – Actual vs. predicted class distribution, and the SVM decision margin for correct and wrong predictions."><figcaption>Figure 7.2 – Actual vs. predicted class distribution, and the SVM decision margin for correct and wrong predictions.</figcaption></figure>
       <p>The model over-predicts <b>neutral</b> slightly
-      (701 predicted vs 621
+      (666 predicted vs 621
       actual) and under-predicts negative. Wrong predictions are concentrated at small margins:
-      the median margin is 1.36 for correct predictions and
-      0.41 for wrong ones. This is directly usable in practice – comments
+      the median margin is 1.51 for correct predictions and
+      0.47 for wrong ones. This is directly usable in practice – comments
       below a margin threshold can be sent to a human reviewer instead of being auto-labelled.</p>
 
       <h2>7.3 Where the model fails</h2>
@@ -591,14 +634,14 @@
 <th>Comments</th>
 <th>Accuracy</th>
 </tr></thead><tbody>
-<tr><td>Khmer</td><td>3,539</td><td>0.8115</td></tr>
-<tr><td>Latin-only</td><td>189</td><td>0.8466</td></tr>
+<tr><td>Khmer</td><td>3,539</td><td>0.8336</td></tr>
+<tr><td>Latin-only</td><td>189</td><td>0.8624</td></tr>
 <tr><td>Mixed</td><td>13</td><td>0.7692</td></tr>
 </tbody></table>
       <p>Accuracy is highest on Latin-only comments
-      (0.847)
+      (0.862)
       and on Khmer comments
-      (0.811);
+      (0.834);
       the 13 mixed-script comments are too few to draw a conclusion. The model therefore does not
       depend on English loanwords, which is the desired behaviour for a Khmer tool.</p>
       <table class="data">
@@ -607,16 +650,16 @@
 <th>Comments</th>
 <th>Accuracy</th>
 </tr></thead><tbody>
-<tr><td>&lt;20</td><td>472</td><td>0.8369</td></tr>
-<tr><td>20-39</td><td>946</td><td>0.8362</td></tr>
-<tr><td>40-79</td><td>722</td><td>0.8033</td></tr>
-<tr><td>80-149</td><td>408</td><td>0.7892</td></tr>
-<tr><td>150-299</td><td>387</td><td>0.8114</td></tr>
-<tr><td>300+</td><td>806</td><td>0.7940</td></tr>
+<tr><td>&lt;20</td><td>472</td><td>0.8559</td></tr>
+<tr><td>20-39</td><td>946</td><td>0.8531</td></tr>
+<tr><td>40-79</td><td>722</td><td>0.8241</td></tr>
+<tr><td>80-149</td><td>408</td><td>0.8211</td></tr>
+<tr><td>150-299</td><td>387</td><td>0.8501</td></tr>
+<tr><td>300+</td><td>806</td><td>0.8102</td></tr>
 </tbody></table>
-      <p>The length slice shows the weakest accuracy in the 80-149-character
-      band (0.789) and the strongest in the &lt;20 band
-      (0.837). The dip is modest, but it is consistent with the linguistic
+      <p>The length slice shows the weakest accuracy in the 300+-character
+      band (0.810) and the strongest in the &lt;20 band
+      (0.856). The dip is modest, but it is consistent with the linguistic
       explanation above: medium-length comments describe a situation and only imply the verdict.</p>
       <h3>Confident mistakes</h3>
       <table class="data khmer">
@@ -626,12 +669,12 @@
 <th>Predicted</th>
 <th>Margin</th>
 </tr></thead><tbody>
-<tr><td>ម៉ូយ ជា ប្រចាំ ហើយ ឆឆ្ងាញ់្ញាញ់ ទៀត</td><td>neutral</td><td>positive</td><td>3.34</td></tr>
-<tr><td>អ្នក នឹង មិន ត្រូវ ខក ចិត្ត</td><td>positive</td><td>negative</td><td>3.15</td></tr>
-<tr><td>ខ្ញុំ មិន គិត ថា អ្នក នឹង ត្រូវ បាន ខក ចិត្ត</td><td>positive</td><td>negative</td><td>3.14</td></tr>
-<tr><td>នាទី ចុង ក្រោយ នៃ ខ្សែ ភាពយន្ដ ផង ដែរ គឺ មិន អាក្រក់ ផង ដែរ</td><td>positive</td><td>negative</td><td>2.89</td></tr>
-<tr><td>កំពូល គួរ ឱ្យ ស្រឡាញ់ មិន អស្ចារ្យ នៅ លើ ខ្ញុំ ស្រស់ ស្អាត សម្បុរ ភ្លឺ</td><td>negative</td><td>positive</td><td>2.79</td></tr>
-<tr><td>បង បបរ នៅ ភ្នំពេញ កន្លែងណា ស្អាត ហើយ ឆ្ងាញ់ សូម អរគុណ</td><td>neutral</td><td>positive</td><td>2.58</td></tr>
+<tr><td>ខ្ញុំ មិន គិត ថា អ្នក នឹង ត្រូវ បាន ខក ចិត្ត</td><td>positive</td><td>negative</td><td>3.08</td></tr>
+<tr><td>នេះ ត្រូវ បាន គេ ស្តើង មិន ក្រាស់ និង មាន ស្ទើរ តែ រលាយ ក្នុង មាត់ របស់ អ្នក</td><td>positive</td><td>negative</td><td>3.04</td></tr>
+<tr><td>បង បបរ នៅ ភ្នំពេញ កន្លែងណា ស្អាត ហើយ ឆ្ងាញ់ សូម អរគុណ</td><td>neutral</td><td>positive</td><td>3.01</td></tr>
+<tr><td>កំពូល គួរ ឱ្យ ស្រឡាញ់ មិន អស្ចារ្យ នៅ លើ ខ្ញុំ ស្រស់ ស្អាត សម្បុរ ភ្លឺ</td><td>negative</td><td>positive</td><td>2.93</td></tr>
+<tr><td>នាទី ចុង ក្រោយ នៃ ខ្សែ ភាពយន្ដ ផង ដែរ គឺ មិន អាក្រក់ ផង ដែរ</td><td>positive</td><td>negative</td><td>2.86</td></tr>
+<tr><td>ម៉ូយ ជា ប្រចាំ ហើយ ឆឆ្ងាញ់្ញាញ់ ទៀត</td><td>neutral</td><td>positive</td><td>2.77</td></tr>
 </tbody></table>
       <p>These errors are informative, not random. Several “positive” comments contain
       <i>មិន</i> (“not”) and a negative outcome, so the true label is arguably wrong – this is
@@ -641,13 +684,15 @@
 
       <h2>7.4 Knowledge discovered</h2>
       <ol>
-        <li><b>Unit of text matters more than model choice.</b> Switching from word to character
-        n-grams raised macro F1 by
-        0.207,
-        twice the difference between the best and worst linear model.</li>
+        <li><b>Preprocessing the unit of text was the biggest lever.</b> scikit-learn's default
+        tokenizer scores 0.600 macro F1 on word features; a whitespace
+        tokenizer lifts that to 0.811 (+0.211),
+        and the word + character union reaches 0.818. That gain is larger than any
+        difference between the three classifiers, so text representation mattered more than model
+        choice.</li>
         <li><b>Sentiment in this corpus is expressed lexically, not syntactically.</b>
         A handful of words (<i>ល្អ</i>, <i>ខក</i>, <i>មិន</i>, <i>ឆ្ងាញ់</i>) already carry most of
-        the signal, which is why a simple linear model reaches 81.3%.</li>
+        the signal, which is why a simple linear model reaches 83.5%.</li>
         <li><b>Neutral is a residual class.</b> It absorbs short factual comments and is
         over-predicted, so “neutral” in this dataset means “no explicit evaluation” rather than
         “balanced opinion”.</li>
@@ -659,16 +704,20 @@
 
       <h2>7.5 Answers to the research questions</h2>
       <p><b>RQ1.</b> Classical supervised classifiers separate the three sentiments with about
-      <b>81.3% accuracy</b> and macro F1 0.808 on unseen
+      <b>83.5% accuracy</b> and macro F1 0.830 on unseen
       comments – usable for triage and trend monitoring, not for fully automatic decisions.</p>
-      <p><b>RQ2.</b> Character 2–5 gram TF-IDF with a Linear SVM performs best. The representation
-      matters more than the algorithm: all three models improve by roughly the same amount when
-      word features are replaced by character features, and the two linear models are
+      <p><b>RQ2.</b> A union of word and character TF-IDF with a Linear SVM performs best
+      (0.818 macro F1), but the representation matters more than the algorithm:
+      fixing the Khmer tokenizer alone moves word features by
+      +0.211, while the two linear models are
       statistically tied.</p>
-      <p><b>RQ3.</b> Negative comments are short, blunt and contain informal pronouns and direct
-      criticism; positive comments are longer, descriptive and evaluative; neutral comments are
-      short factual statements rich in place names and numbers. Errors concentrate on negation,
-      irony and mislabelled data.</p>
+      <p><b>RQ3.</b> Neutral comments are the shortest (median
+      31 characters)
+      and factual; positive comments are the longest and descriptive (median
+      107); negative
+      comments sit in between (61)
+      but are blunt and contain informal pronouns and direct criticism. Errors concentrate on
+      negation, irony and mislabelled data.</p>
     </div>
     <div class="content">
       <h1 class="part">Part 8 – Conclusion and Recommendations</h1>
@@ -678,8 +727,8 @@
       corpus of 25,668 comments was downloaded and audited, cleaned to
       18,704 unique comments, transformed into TF-IDF representations, used to train
       three classifiers, and evaluated on a held-out test set. The resulting best model
-      (Linear SVM on character n-grams) reaches <b>81.3% accuracy</b> and
-      <b>macro F1 0.808</b>, with kappa 0.702.</p>
+      (Linear SVM on word + character TF-IDF) reaches <b>83.5% accuracy</b> and
+      <b>macro F1 0.830</b>, with kappa 0.736.</p>
 
       <h2>8.2 Were the objectives achieved?</h2>
       <ul>
@@ -767,8 +816,8 @@ python src/07_report.py          # Parts 1 &amp; 8 - this report + slides</code>
       (cleaned dataset), <code>src</code> (code), <code>figures</code> (all charts),
       <code>results</code> (JSON/CSV outputs and predictions), <code>models</code> (joblib
       pipelines), <code>report</code> (this document).</p>
-      <p><b>Environment:</b> Python 3.13, pandas 2.3, numpy 2.3, scikit-learn 1.7,
-      matplotlib 3.10, seaborn 0.13, python-pptx 1.0. No random result depends on the machine:
+      <p><b>Environment:</b> Python 3.14.10, pandas 3.0.5, numpy 2.5.3, scikit-learn 1.9.1,
+      matplotlib 3.11.2, scipy 1.18.1. No random result depends on the machine:
       every split and model uses <code>random_state=42</code>.</p>
 
       <h1 class="part">Appendix B – Submission Checklist</h1>

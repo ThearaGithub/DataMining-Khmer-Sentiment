@@ -13,10 +13,11 @@ Cambodian/Khmer social-media comments.
 |---|---|
 | Raw dataset | 25,668 comments, 3 balanced classes |
 | Cleaned dataset | 18,704 unique comments (positive 8,438 / negative 7,158 / neutral 3,108) |
-| Features | TF-IDF character 2–5 grams, 26,215 features learned on the training split |
-| Best model | Linear SVM — accuracy **0.8132**, macro F1 **0.8083**, ROC-AUC 0.9368 |
-| Alternatives | Logistic Regression (0.8121 / 0.8063), Naive Bayes (0.7354 / 0.7220) |
-| Key finding | Character n-grams beat word n-grams by ~0.21 macro F1 on Khmer text |
+| Features | TF-IDF word 1–2 + character 2–5 union, 61,524 features learned on the training split |
+| Best model | Linear SVM — accuracy **0.8348**, macro F1 **0.8297**, ROC-AUC 0.9456 |
+| Reference point | Always-predict-positive baseline: accuracy 0.4512, macro F1 0.2073 |
+| Alternatives | Logistic Regression (0.8332 / 0.8287, statistically tied), Naive Bayes (0.7602 / 0.7489) |
+| Key finding | sklearn's default tokenizer destroys Khmer words; fixing it raises word features from 0.600 to 0.811 macro F1, and the word + character union reaches 0.818 (3-fold CV) |
 
 ## Dataset
 
@@ -40,7 +41,7 @@ python src/06_visualize.py       # Part 7 - insights, error analysis, figures
 python src/07_report.py          # Parts 1 & 8 - PDF report + PowerPoint slides
 ```
 
-Python 3.11+ (tested on 3.13). Everything is seeded with `random_state=42`; rerunning the
+Python 3.11+ (tested on 3.14). Everything is seeded with `random_state=42`; rerunning the
 scripts reproduces the reported numbers. `04_model.py` is the slow step (hyper-parameter
 tuning plus 10 cross-validation runs over ~19k documents) and needs several minutes; the
 other scripts finish in well under a minute each.

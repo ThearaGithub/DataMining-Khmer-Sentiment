@@ -75,8 +75,8 @@ def main() -> None:
     predicted = test["y_pred"].value_counts().reindex(LABELS)
 
     # ---- 4. strongest features of the production model ------------------"
-    # The deployed model is a linear SVM over character n-grams. Its largest
-    # coefficients name the sub-word patterns that push each class; together
+    # The deployed model is a linear SVM over a word + character TF-IDF union.
+    # Its largest coefficients name the patterns that push each class; together
     # with the word-level log-odds analysis of Part 4 they show what the model
     # actually reacts to.
     best_model = joblib.load(MODELS / "best_sentiment_model.joblib")
@@ -89,7 +89,9 @@ def main() -> None:
     for i, lab in enumerate(best_model.named_steps["clf"].classes_):
         picked, seen = [], set()
         for j in np.argsort(coef[i])[::-1]:
-            feature = vocab[j].strip()
+            # FeatureUnion prefixes names with the branch ("word__", "char__");
+            # strip it so charts and the report show the readable n-gram only.
+            feature = re.sub(r"^(word__|char__)", "", vocab[j].strip())
             key = re.sub(r"^[\u17b4-\u17d3]+", "", feature)
             if key in seen or len(base_letter.findall(feature)) < 2:
                 continue
@@ -98,7 +100,7 @@ def main() -> None:
             if len(picked) == 10:
                 break
         top_words[lab] = picked
-    print("\nStrongest character patterns per class:")
+    print("\nStrongest word/character patterns per class:")
     for lab in LABELS:
         print(f"  {lab:9s}: " + " | ".join(w for w, _ in top_words[lab][:8]))
 

@@ -3,174 +3,186 @@
   "comparison": [
     {
       "model": "Naive Bayes",
-      "accuracy": 0.7354,
-      "precision_macro": 0.7247,
-      "recall_macro": 0.7404,
-      "f1_macro": 0.722,
-      "f1_weighted": 0.7336,
-      "roc_auc_ovr": 0.8998,
-      "cohens_kappa": 0.5797,
-      "mcc": 0.5871
+      "accuracy": 0.7602,
+      "precision_macro": 0.7473,
+      "recall_macro": 0.7719,
+      "f1_macro": 0.7489,
+      "f1_weighted": 0.7601,
+      "roc_auc_ovr": 0.9175,
+      "cohens_kappa": 0.6214,
+      "mcc": 0.6279
     },
     {
       "model": "Linear SVM",
-      "accuracy": 0.8132,
-      "precision_macro": 0.8006,
-      "recall_macro": 0.8182,
-      "f1_macro": 0.8083,
-      "f1_weighted": 0.8133,
-      "roc_auc_ovr": 0.9368,
-      "cohens_kappa": 0.7022,
-      "mcc": 0.7026
+      "accuracy": 0.8348,
+      "precision_macro": 0.8248,
+      "recall_macro": 0.8353,
+      "f1_macro": 0.8297,
+      "f1_weighted": 0.8349,
+      "roc_auc_ovr": 0.9456,
+      "cohens_kappa": 0.7357,
+      "mcc": 0.7359
     },
     {
       "model": "Logistic Regression",
-      "accuracy": 0.8121,
-      "precision_macro": 0.7936,
-      "recall_macro": 0.8282,
-      "f1_macro": 0.8063,
-      "f1_weighted": 0.8128,
-      "roc_auc_ovr": 0.9388,
-      "cohens_kappa": 0.7037,
-      "mcc": 0.7057
+      "accuracy": 0.8332,
+      "precision_macro": 0.8183,
+      "recall_macro": 0.8431,
+      "f1_macro": 0.8287,
+      "f1_weighted": 0.8336,
+      "roc_auc_ovr": 0.9488,
+      "cohens_kappa": 0.7352,
+      "mcc": 0.736
     }
   ],
   "per_class": [
     {
       "model": "Naive Bayes",
       "class": "negative",
-      "precision": 0.8281,
-      "recall": 0.6054,
-      "f1": 0.6995,
+      "precision": 0.8541,
+      "recall": 0.6501,
+      "f1": 0.7383,
       "support": 1432
     },
     {
       "model": "Naive Bayes",
       "class": "neutral",
-      "precision": 0.6069,
-      "recall": 0.7907,
-      "f1": 0.6867,
+      "precision": 0.6167,
+      "recall": 0.8422,
+      "f1": 0.712,
       "support": 621
     },
     {
       "model": "Naive Bayes",
       "class": "positive",
-      "precision": 0.739,
-      "recall": 0.8252,
-      "f1": 0.7797,
+      "precision": 0.7709,
+      "recall": 0.8235,
+      "f1": 0.7963,
       "support": 1688
     },
     {
       "model": "Linear SVM",
       "class": "negative",
-      "precision": 0.8097,
-      "recall": 0.7786,
-      "f1": 0.7939,
+      "precision": 0.834,
+      "recall": 0.8142,
+      "f1": 0.824,
       "support": 1432
     },
     {
       "model": "Linear SVM",
       "class": "neutral",
-      "precision": 0.7489,
-      "recall": 0.8454,
-      "f1": 0.7943,
+      "precision": 0.7853,
+      "recall": 0.8422,
+      "f1": 0.8127,
       "support": 621
     },
     {
       "model": "Linear SVM",
       "class": "positive",
-      "precision": 0.8431,
-      "recall": 0.8306,
-      "f1": 0.8368,
+      "precision": 0.8551,
+      "recall": 0.8495,
+      "f1": 0.8523,
       "support": 1688
     },
     {
       "model": "Logistic Regression",
       "class": "negative",
-      "precision": 0.817,
-      "recall": 0.7703,
-      "f1": 0.793,
+      "precision": 0.8336,
+      "recall": 0.8045,
+      "f1": 0.8188,
       "support": 1432
     },
     {
       "model": "Logistic Regression",
       "class": "neutral",
-      "precision": 0.6992,
-      "recall": 0.8986,
-      "f1": 0.7865,
+      "precision": 0.7517,
+      "recall": 0.8873,
+      "f1": 0.8139,
       "support": 621
     },
     {
       "model": "Logistic Regression",
       "class": "positive",
-      "precision": 0.8644,
-      "recall": 0.8158,
-      "f1": 0.8394,
+      "precision": 0.8696,
+      "recall": 0.8377,
+      "f1": 0.8533,
       "support": 1688
     }
   ],
+  "baseline": {
+    "strategy": "always predict 'positive'",
+    "majority_class": "positive",
+    "train_share_pct": 45.11,
+    "accuracy": 0.4512,
+    "f1_macro": 0.2073,
+    "f1_weighted": 0.2806
+  },
   "mcnemar": [
     {
       "model_a": "Naive Bayes",
       "model_b": "Linear SVM",
-      "a_right_b_wrong": 212,
-      "a_wrong_b_right": 503,
+      "a_right_b_wrong": 202,
+      "a_wrong_b_right": 481,
       "p_value": 0.0,
       "significant_at_0.05": true
     },
     {
       "model_a": "Naive Bayes",
       "model_b": "Logistic Regression",
-      "a_right_b_wrong": 226,
-      "a_wrong_b_right": 513,
+      "a_right_b_wrong": 191,
+      "a_wrong_b_right": 464,
       "p_value": 0.0,
       "significant_at_0.05": true
     },
     {
       "model_a": "Linear SVM",
       "model_b": "Logistic Regression",
-      "a_right_b_wrong": 81,
-      "a_wrong_b_right": 77,
-      "p_value": 0.8115,
+      "a_right_b_wrong": 63,
+      "a_wrong_b_right": 57,
+      "p_value": 0.6483,
       "significant_at_0.05": false
     }
   ],
+  "best_model": "Linear SVM",
+  "statistical_ties_with_best": [
+    "Logistic Regression"
+  ],
+  "verdict": "Linear SVM has the highest macro-F1, but it is statistically indistinguishable from Logistic Regression (exact McNemar, p >= 0.05). We therefore report a tie rather than claiming one algorithm is definitively better.",
   "cross_validation": [
     {
       "model": "Naive Bayes",
       "params": "{'alpha': 0.1}",
-      "cv_accuracy": 0.7299,
-      "cv_accuracy_std": 0.0066,
-      "cv_precision_macro": 0.7136,
-      "cv_recall_macro": 0.7312,
-      "cv_f1_macro": 0.7153,
-      "cv_f1_macro_std": 0.0062,
-      "cv_seconds": 34.0
+      "cv_accuracy": 0.7551,
+      "cv_accuracy_std": 0.0053,
+      "cv_precision_macro": 0.738,
+      "cv_recall_macro": 0.761,
+      "cv_f1_macro": 0.7416,
+      "cv_f1_macro_std": 0.0048,
+      "cv_seconds": 11.8
     },
     {
       "model": "Linear SVM",
       "params": "{'C': 0.5, 'class_weight': 'balanced', 'max_iter': 5000}",
-      "cv_accuracy": 0.8204,
-      "cv_accuracy_std": 0.0041,
-      "cv_precision_macro": 0.8038,
-      "cv_recall_macro": 0.8239,
-      "cv_f1_macro": 0.8123,
-      "cv_f1_macro_std": 0.0051,
-      "cv_seconds": 48.8
+      "cv_accuracy": 0.8352,
+      "cv_accuracy_std": 0.0036,
+      "cv_precision_macro": 0.8199,
+      "cv_recall_macro": 0.833,
+      "cv_f1_macro": 0.8258,
+      "cv_f1_macro_std": 0.0046,
+      "cv_seconds": 14.5
     },
     {
       "model": "Logistic Regression",
       "params": "{'C': 2.0, 'class_weight': 'balanced', 'max_iter': 1000}",
-      "cv_accuracy": 0.8097,
-      "cv_accuracy_std": 0.0037,
-      "cv_precision_macro": 0.7895,
-      "cv_recall_macro": 0.823,
-      "cv_f1_macro": 0.8015,
-      "cv_f1_macro_std": 0.0039,
-      "cv_seconds": 83.0
+      "cv_accuracy": 0.8311,
+      "cv_accuracy_std": 0.005,
+      "cv_precision_macro": 0.812,
+      "cv_recall_macro": 0.8369,
+      "cv_f1_macro": 0.8221,
+      "cv_f1_macro_std": 0.0049,
+      "cv_seconds": 27.1
     }
   ],
-  "best_model": "Linear SVM",
   "confusion_matrices": {
     "Naive Bayes": {
       "labels": [
@@ -180,19 +192,19 @@
       ],
       "matrix": [
         [
-          867,
-          132,
-          433
+          931,
+          129,
+          372
         ],
         [
-          71,
-          491,
-          59
+          57,
+          523,
+          41
         ],
         [
-          109,
-          186,
-          1393
+          102,
+          196,
+          1390
         ]
       ]
     },
@@ -204,19 +216,19 @@
       ],
       "matrix": [
         [
-          1115,
-          99,
-          218
+          1166,
+          73,
+          193
         ],
         [
-          53,
-          525,
-          43
+          48,
+          523,
+          50
         ],
         [
-          209,
-          77,
-          1402
+          184,
+          70,
+          1434
         ]
       ]
     },
@@ -228,19 +240,19 @@
       ],
       "matrix": [
         [
-          1103,
-          143,
-          186
+          1152,
+          102,
+          178
         ],
         [
-          33,
-          558,
-          30
+          36,
+          551,
+          34
         ],
         [
-          214,
-          97,
-          1377
+          194,
+          80,
+          1414
         ]
       ]
     }
