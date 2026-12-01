@@ -99,7 +99,7 @@ The leading model is the Linear SVM, at eighty-three point five percent accuracy
 
 But the reference point matters more than the headline. Always answering "positive" scores forty-five point one percent, because positive is the majority class. So eighty-three and a half percent is a real gain of about thirty-eight points, not a small improvement on a coin flip.
 
-Naive Bayes is significantly worse; McNemar gives p below 0.001. The two linear models, SVM and Logistic Regression, are statistically tied, with p equal to 0.65. We report that as a tie. We keep the SVM because it trains in about fifteen seconds, and we would take Logistic Regression if we needed probabilities.
+Naive Bayes is significantly worse; McNemar gives p below 0.001. The two linear models, SVM and Logistic Regression, are statistically tied, with p equal to 0.65. We report that as a tie. We keep the SVM because the slowest model trains in under ten seconds, and we would take Logistic Regression if we needed probabilities.
 
 ## Slide 10 — Errors · Student 5 · 0:45
 

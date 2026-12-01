@@ -158,7 +158,7 @@
       "cv_recall_macro": 0.761,
       "cv_f1_macro": 0.7416,
       "cv_f1_macro_std": 0.0048,
-      "cv_seconds": 11.8
+      "cv_seconds": 8.2
     },
     {
       "model": "Linear SVM",
@@ -169,7 +169,7 @@
       "cv_recall_macro": 0.833,
       "cv_f1_macro": 0.8258,
       "cv_f1_macro_std": 0.0046,
-      "cv_seconds": 14.5
+      "cv_seconds": 10.6
     },
     {
       "model": "Logistic Regression",
@@ -180,7 +180,7 @@
       "cv_recall_macro": 0.8369,
       "cv_f1_macro": 0.8221,
       "cv_f1_macro_std": 0.0049,
-      "cv_seconds": 27.1
+      "cv_seconds": 18.4
     }
   ],
   "confusion_matrices": {

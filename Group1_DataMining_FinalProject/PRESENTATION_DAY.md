@@ -43,7 +43,7 @@ Rule: whoever is asked a question answers it — do not hand it to the "owner" o
 "Always predicting the majority class scores 45.1%, so this is a real gain of about 38 points. It is good enough for triage and trend monitoring, not for automatic decisions."
 
 **"Which model is best?"**
-"Linear SVM by a hair, but McNemar gives p = 0.648, so we report a tie with Logistic Regression rather than claiming a winner. We keep SVM because it trains in ~15 seconds and its weights are readable per feature; we would take LR if we needed calibrated probabilities."
+"Linear SVM by a hair, but McNemar gives p = 0.648, so we report a tie with Logistic Regression rather than claiming a winner. We keep SVM because it trains in seconds and its weights are readable per feature; we would take LR if we needed calibrated probabilities."
 
 **"Why only two columns?"**
 "The corpus is text plus an ordinal label — that is the shape of text classification. We discuss the consequence honestly in Part 8: no numerical or date attributes, so Part 2's attribute-type requirement is only partly demonstrable."

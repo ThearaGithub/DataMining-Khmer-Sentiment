@@ -933,15 +933,22 @@ python src/07_report.py          # Parts 1 &amp; 8 - this report + slides</code>
 
       <h1 class="part">Appendix C – Part 5 Execution Evidence</h1>
       <p>The Part 5 rubric asks for "screenshots or visual evidence" that the algorithms
-      actually run on the project dataset. The image below is the console output of
-      <code>python src/04_model.py</code>, captured from the real run on this machine and
-      rendered to an image; the unmodified text transcript is committed alongside it as
-      <code>report/evidence/part5_console.txt</code>.</p>
-      <img src="evidence/part5_console.png" alt="Part 5 console output"
+      actually run on the project dataset. Figure C.1 is an unedited screen capture of the
+      console window while <code>python src/04_model.py</code> ran; Figure C.2 is the full
+      console output of an earlier run of the same script, rendered legibly from the
+      committed transcript at <code>report/evidence/part5_console.txt</code>. Nothing in
+      either image is simulated. The two differ only in wall-clock fit times, which vary
+      with machine load; every score, parameter and model choice is identical and matches
+      <code>results/part5_model_report.json</code>.</p>
+      <img src="evidence/part5_screenshot.png" alt="Screenshot of the Part 5 console run"
            style="width:100%; border:1px solid #d8dde6; border-radius:4px;">
-      <p class="caption">Figure C.1 – Part 5 execution: grid search over three algorithms,
-      five-fold cross-validation on the training split, and final hold-out scores
-      (Linear SVM 0.8348 accuracy, 0.8297 macro F1).</p>
+      <p class="caption">Figure C.1 – Screen capture of the console window after the Part 5
+      run: tuned parameters per model, five-fold cross-validation, hold-out scores, and the
+      saved results file.</p>
+      <img src="evidence/part5_console.png" alt="Part 5 console output transcript"
+           style="width:100%; border:1px solid #d8dde6; border-radius:4px;">
+      <p class="caption">Figure C.2 – Full transcript of an earlier run, including the early
+      tuning trials that scroll above the fold in the screenshot.</p>
       <p>Three details are visible in the transcript that a summary table hides. The
       hyper-parameter search is per-model and its winner is not always the default
       setting; cross-validation runs on the training split only, so the test rows never
