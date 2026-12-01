@@ -1,5 +1,5 @@
-__pycache__/
-*.pyc
-.ipynb_checkpoints/
-report/_*.png
-report/_slides_preview.pdf
+# Contains real YouTube author handles - must never be published.
+_backup_youtube_comments_raw_WITH_AUTHORS.csv
+
+# Pipeline run logs (generated artifacts).
+Group1_DataMining_FinalProject/logs/
