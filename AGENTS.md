@@ -89,10 +89,11 @@ Khmer OS System is harmless.
 - `01` is idempotent via `data/raw/khmer_social_comments_raw.csv`; delete that
   file to force a re-download. Raw has only `Texts,Labels` (25,668 rows);
   cleaned has 18,704 rows (positive 8,438 / negative 7,158 / neutral 3,108).
-- `_backup_youtube_comments_raw_WITH_AUTHORS.csv` here (outside the repo) holds
-  2,907 real YouTube handles. Never copy it or the handles into the repo;
-  the self-collected YouTube corpus and labelling sheet were deliberately removed
-  (commit "Remove unlabelled YouTube collection and labelling sheet").
+- No author handles exist anywhere in this project. The self-collected YouTube
+  corpus and its labelling sheet were deliberately removed (commit "Remove
+  unlabelled YouTube collection and labelling sheet"), and the remaining backup
+  with real `@handles` was deleted by the group. Never reintroduce either file;
+  the submitted corpus is public comment text with no personal data.
 - Git: `origin` = `ThearaGithub/DataMining-Khmer-Sentiment` (public), `upstream` is
   reference-only (never push). Branches: `main` (real project),
   `legacy/khmer-sentiment` (snapshots), and `alt/bank-marketing` — a rejected
