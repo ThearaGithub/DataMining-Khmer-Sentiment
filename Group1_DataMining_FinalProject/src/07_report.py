@@ -632,6 +632,9 @@ def build_html() -> str:
         <li>Persist the fitted pipelines (<code>models/</code>) and the predictions
         (<code>results/part5_holdout.npz</code>) for Part 6.</li>
       </ol>
+      <p>This workflow is not described from memory: Appendix C reproduces the console output
+      and a screen capture of <code>src/04_model.py</code> executing these steps, including the
+      tuning trials and the saved results file.</p>
 
       <h2>5.4 Cross-validated results</h2>
       {cv_table}
