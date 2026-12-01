@@ -796,8 +796,24 @@ def build_html() -> str:
         <li><b>Confidence is actionable.</b> Margin correlates strongly with correctness, enabling
         a human-in-the-loop workflow.</li>
       </ol>
+      <h2>7.5 Unexpected findings</h2>
+      <p>Three results were not anticipated when the project began.</p>
+      <ol>
+        <li><b>The perfect class balance was an artefact.</b> The raw file looked ideal for
+        training at one third per class, but it was manufactured by duplication; after cleaning,
+        neutral holds only
+        {p3['class_counts_after']['neutral'] / p3['clean_rows']:.1%}
+        of the data. We expected a balanced problem and found an imbalanced one.</li>
+        <li><b>The largest single gain came from a library default, not from modelling.</b> We
+        expected the choice of algorithm to dominate; instead a tokenizer setting worth
+        {repr_f1['word'] - repr_f1['word_default']:+.3f} macro F1 mattered more than any difference
+        between the three classifiers.</li>
+        <li><b>“Neutral” does not mean “balanced opinion”.</b> It behaves as a residual class of
+        short factual comments, which is why the model over-predicts it and why its precision is
+        lower than its recall.</li>
+      </ol>
 
-      <h2>7.5 Answers to the research questions</h2>
+      <h2>7.6 Answers to the research questions</h2>
       <p><b>RQ1.</b> Classical supervised classifiers separate the three sentiments with about
       <b>{best_row['accuracy']:.1%} accuracy</b> and macro F1 {best_row['f1_macro']:.3f} on unseen
       comments – usable for triage and trend monitoring, not for fully automatic decisions.</p>
@@ -1183,6 +1199,23 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "Next: verified annotations, XLM-R baseline, aspect-based sentiment, dashboard",
     ], number=12)
 
+    # 13 backup - only shown if asked to prove the pipeline really ran
+    slide = add_slide("Backup - the pipeline really ran", [
+        f"Linear SVM: {best_row['accuracy']:.1%} accuracy, {best_row['f1_macro']:.3f} macro F1",
+        f"Majority-class baseline: {p6['baseline']['accuracy']:.1%}",
+        "SVM vs Logistic Regression: McNemar p = 0.648 (statistical tie)",
+        "Screen capture of src/04_model.py, full transcript in Appendix C of the report",
+    ], with_image=True, number=13)
+    shot = REPORT / "evidence" / "part5_screenshot.png"
+    if shot.exists():
+        with Image.open(shot) as im:
+            w_px, h_px = im.size
+        width, height = 11.4, 11.4 * h_px / w_px
+        if height > 3.75:
+            height, width = 3.75, 3.75 * w_px / h_px
+        slide.shapes.add_picture(str(shot), Inches((13.333 - width) / 2), Inches(3.35),
+                                 width=Inches(width), height=Inches(height))
+
     # Speaker notes: one per slide, with the student responsible for presenting it.
     # Instruction §10 grades the oral defence, and every member must be able to
     # answer questions on any part, so the notes name the owner and the key point.
@@ -1215,6 +1248,9 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "the Part 4 log-odds analysis; the two independent methods agree.",
         "Presenter: all (Student 1 closes). Repeat the baseline, the three main limitations and "
         "the next steps. Invite questions on any part; any member may answer.",
+        "Presenter: Student 4, only if asked. Backup slide: this is the real console "
+        "run behind Part 5. Point at the saved results file and the final scores; do not "
+        "read the tuning grid aloud.",
     ]
     for slide, text in zip(prs.slides, notes):
         slide.notes_slide.notes_text_frame.text = text

@@ -1,6 +1,6 @@
 # Presentation Script
 
-Companion to `report/Khmer_Sentiment_Slides.pptx` (12 slides).
+Companion to `report/Khmer_Sentiment_Slides.pptx` (12 slides plus a backup slide 13, shown only if asked to prove the pipeline ran).
 Say it in your own words where you can. The figures are the part to keep exact; every one below is checked against `results/*.json`.
 
 Target: **10 minutes speaking + 5 minutes questions.** Word counts assume about 140 words per minute.

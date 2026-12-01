@@ -705,8 +705,24 @@
         <li><b>Confidence is actionable.</b> Margin correlates strongly with correctness, enabling
         a human-in-the-loop workflow.</li>
       </ol>
+      <h2>7.5 Unexpected findings</h2>
+      <p>Three results were not anticipated when the project began.</p>
+      <ol>
+        <li><b>The perfect class balance was an artefact.</b> The raw file looked ideal for
+        training at one third per class, but it was manufactured by duplication; after cleaning,
+        neutral holds only
+        16.6%
+        of the data. We expected a balanced problem and found an imbalanced one.</li>
+        <li><b>The largest single gain came from a library default, not from modelling.</b> We
+        expected the choice of algorithm to dominate; instead a tokenizer setting worth
+        +0.211 macro F1 mattered more than any difference
+        between the three classifiers.</li>
+        <li><b>“Neutral” does not mean “balanced opinion”.</b> It behaves as a residual class of
+        short factual comments, which is why the model over-predicts it and why its precision is
+        lower than its recall.</li>
+      </ol>
 
-      <h2>7.5 Answers to the research questions</h2>
+      <h2>7.6 Answers to the research questions</h2>
       <p><b>RQ1.</b> Classical supervised classifiers separate the three sentiments with about
       <b>83.5% accuracy</b> and macro F1 0.830 on unseen
       comments – usable for triage and trend monitoring, not for fully automatic decisions.</p>
