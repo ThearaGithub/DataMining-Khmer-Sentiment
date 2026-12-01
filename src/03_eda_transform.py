@@ -8,12 +8,14 @@ Run:  python src/03_eda_transform.py
 """
 from __future__ import annotations
 
+import re
 import sys
 from collections import Counter
 
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.feature_selection import SelectKBest, chi2
 from sklearn.model_selection import cross_validate, StratifiedKFold
 from sklearn.pipeline import FeatureUnion, make_pipeline
 from sklearn.svm import LinearSVC
@@ -34,11 +36,28 @@ import matplotlib.pyplot as plt
 
 RANDOM_STATE = 42
 
+# scikit-learn's default token_pattern is (?u)\b\w\w+\b. Khmer combining vowels
+# and subscripts are not \w, so the default pattern cuts every word at its first
+# vowel (e.g. "ឆ្ងាញ់" is dropped entirely, "ចង់" becomes "ចង"). Splitting on
+# whitespace only keeps each Khmer word whole.
+TOKEN_PATTERN = r"[^\s]+"
+KHMER_RE = re.compile(r"[\u1780-\u17FF]")
+
 
 def build_features(kind: str):
-    word = TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True)
+    word = TfidfVectorizer(
+        ngram_range=(1, 2), min_df=2, sublinear_tf=True, token_pattern=TOKEN_PATTERN
+    )
+    # Deliberate control condition: scikit-learn's default token_pattern, kept
+    # only to quantify how badly it destroys Khmer words.
+    word_default = TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True)
     char = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), min_df=3, sublinear_tf=True)
-    return {"word": word, "char": char, "union": FeatureUnion([("word", word), ("char", char)])}[kind]
+    return {
+        "word_default": word_default,
+        "word": word,
+        "char": char,
+        "union": FeatureUnion([("word", word), ("char", char)]),
+    }[kind]
 
 
 def distinctive_tokens(texts: pd.Series, labels: pd.Series, top_n: int = 12):
@@ -59,7 +78,10 @@ def distinctive_tokens(texts: pd.Series, labels: pd.Series, top_n: int = 12):
         other_total = total_tokens - totals[lab]
         scores = {}
         for token in vocab:
-            if len(token) < 2:
+            # Restrict the log-odds ranking to Khmer-script tokens: the corpus
+            # also contains ~900 Latin-only comments whose romanised fragments
+            # ("mi", "gg", "ah") would otherwise dominate the top of the list.
+            if len(token) < 2 or not KHMER_RE.search(token):
                 continue
             a = token_counts[lab][token] + alpha
             b = other[token] + alpha
@@ -103,14 +125,14 @@ def main() -> None:
     cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=RANDOM_STATE)
     rows = []
     print("\nComparing text representations (Linear SVM, 3-fold CV)...")
-    for kind in ("word", "char", "union"):
+    for kind in ("word_default", "word", "char", "union"):
         n_features = build_features(kind).fit_transform(df["text"]).shape[1]
         pipe = make_pipeline(
             build_features(kind), LinearSVC(C=1.0, class_weight="balanced")
         )
         res = cross_validate(
             pipe, df["text"], df["sentiment"], cv=cv,
-            scoring=["accuracy", "f1_macro"], n_jobs=1,
+            scoring=["accuracy", "f1_macro"], n_jobs=-1,
         )
         rows.append(
             {
@@ -129,6 +151,35 @@ def main() -> None:
     comp = pd.DataFrame(rows)
     comp.to_csv(RESULTS / "part4_representation_comparison.csv", index=False, encoding="utf-8-sig")
 
+    # ---- feature selection ----------------------------------------------
+    # Chi-square selection on the winning representation. It runs inside the
+    # CV pipeline, so the selector only ever sees the training fold and cannot
+    # leak test information into the feature ranking.
+    n_union = int(comp.loc[comp["representation"] == "union", "features"].iloc[0])
+    k_best = min(20_000, max(1, n_union - 1))
+    print(f"\nFeature selection: union + chi2 SelectKBest(k={k_best:,}) ...")
+    sel_pipe = make_pipeline(
+        build_features("union"),
+        SelectKBest(chi2, k=k_best),
+        LinearSVC(C=1.0, class_weight="balanced"),
+    )
+    sel_res = cross_validate(
+        sel_pipe, df["text"], df["sentiment"], cv=cv,
+        scoring=["accuracy", "f1_macro"], n_jobs=-1,
+    )
+    selection = {
+        "method": "SelectKBest(chi2)",
+        "k": int(k_best),
+        "n_features_before": n_union,
+        "n_features_after": int(k_best),
+        "retained_pct": round(100 * k_best / n_union, 2) if n_union else None,
+        "accuracy_mean": round(float(sel_res["test_accuracy"].mean()), 4),
+        "f1_macro_mean": round(float(sel_res["test_f1_macro"].mean()), 4),
+        "fit_seconds": round(float(sel_res["fit_time"].mean()), 2),
+    }
+    print(f"  union + chi2  features {n_union:,} -> {k_best:,}"
+          f"  acc={selection['accuracy_mean']:.3f}  macro-F1={selection['f1_macro_mean']:.3f}")
+
     save_json(
         {
             "n_rows": int(len(df)),
@@ -139,6 +190,7 @@ def main() -> None:
             "kruskal_wallis": {"H": round(float(h_stat), 3), "p_value": float(p_value)},
             "distinctive_tokens": {k: [[w, round(float(s), 3)] for w, s in v] for k, v in top_tokens.items()},
             "representation_comparison": rows,
+            "feature_selection": selection,
             "language_counts": {k: int(v) for k, v in df["language"].value_counts().items()},
         },
         "part4_eda_report.json",
@@ -156,7 +208,7 @@ def main() -> None:
     axes[0].set_ylim(0, counts.max() * 1.2)
 
     data = [df.loc[df["sentiment"] == lab, "char_len"].clip(upper=400) for lab in LABELS]
-    bp = axes[1].boxplot(data, labels=LABELS, patch_artist=True, showfliers=False)
+    bp = axes[1].boxplot(data, tick_labels=LABELS, patch_artist=True, showfliers=False)
     for patch, lab in zip(bp["boxes"], LABELS):
         patch.set_facecolor(PALETTE[lab])
         patch.set_alpha(0.75)
@@ -192,13 +244,14 @@ def main() -> None:
     plt.close(fig)
 
     # ---- figure 3: representation comparison ----------------------------
-    fig, ax = plt.subplots(figsize=(7.5, 4.8))
+    fig, ax = plt.subplots(figsize=(8.6, 4.8))
     x = np.arange(len(comp))
     ax.bar(x - 0.2, comp["accuracy_mean"], 0.4, label="Accuracy", color="#457b9d",
            yerr=comp["accuracy_std"], capsize=4)
     ax.bar(x + 0.2, comp["f1_macro_mean"], 0.4, label="Macro F1", color="#2a9d8f",
            yerr=comp["f1_macro_std"], capsize=4)
-    ax.set_xticks(x, ["Word 1-2 grams", "Char 2-5 grams", "Word + Char union"])
+    ax.set_xticks(x, ["Word\n(sklearn default)", "Word\n(Khmer-safe)",
+                      "Char 2-5 grams", "Word + char\nunion"], fontsize=8)
     ax.set_ylim(0, 1)
     ax.set_ylabel("Cross-validated score")
     ax.set_title("Text representation comparison (Linear SVM, 3-fold CV)")

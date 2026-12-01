@@ -26,7 +26,7 @@ from PIL import Image
 from common import CLEAN_FILE, FIGURES, PALETTE, REPORT, RESULTS, ROOT, banner
 
 TITLE = "Sentiment Analysis of Khmer Social-Media Comments"
-SUBTITLE = ("A Data-Mining Approach to Public Opinion in Cambodia")
+SUBTITLE = ("A Data-Mining Approach to Khmer Comment Sentiment")
 GROUP = "Group 1"
 COURSE = "Data Mining - Final Group Project"
 DATE = "December 2026"
@@ -77,6 +77,9 @@ def build_html() -> str:
     svm, lr, nb = by_model["Linear SVM"], by_model["Logistic Regression"], by_model["Naive Bayes"]
     best = p6["best_model"]
     best_row = by_model[best]
+    repr_f1 = {r["representation"]: r["f1_macro_mean"] for r in p4["representation_comparison"]}
+    repr_feat = {r["representation"]: r["features"] for r in p4["representation_comparison"]}
+    baseline = p6["baseline"]
 
     comp_rows = []
     for r in comp:
@@ -130,7 +133,9 @@ def build_html() -> str:
     repr_rows = []
     for r in p4["representation_comparison"]:
         repr_rows.append([
-            {"word": "Word 1–2 grams", "char": "Character 2–5 grams",
+            {"word_default": "Word 1–2 grams (sklearn default tokenizer)",
+             "word": "Word 1–2 grams (Khmer-safe tokenizer)",
+             "char": "Character 2–5 grams",
              "union": "Word + character union"}[r["representation"]],
             f"{r['features']:,}", f"{r['accuracy_mean']:.4f}",
             f"{r['f1_macro_mean']:.4f}",
@@ -276,16 +281,19 @@ def build_html() -> str:
         <li>Appendix A – Repository and Reproducibility</li>
         <li>Appendix B – Submission Checklist</li>
       </ol>
-      <div class="box"><b>Summary of results.</b> The tuned Linear SVM on character n-gram
-      TF-IDF reached <b>{acc:.1%} accuracy</b> and a <b>macro F1 of {f1:.4f}</b> on
-      {n_test:,} held-out comments. Character n-gram features improved macro F1 by
-      <b>{gain:+.3f}</b> over word-level features, and the two linear models are statistically
-      indistinguishable (McNemar p = {p_mc:.2f}). All numbers in this report are produced by
-      the code in <code>src/</code>; none are hand-entered.</div>
+      <div class="box"><b>Summary of results.</b> The tuned linear SVM on a union of word and
+      character TF-IDF features reached <b>{acc:.1%} accuracy</b> and a <b>macro F1 of
+      {f1:.4f}</b> on {n_test:,} held-out comments, against a majority-class baseline of
+      <b>{base:.1%}</b>. Two findings drive the project: scikit-learn's default tokenizer
+      destroys Khmer words (macro F1 {word_default:.3f}), and correcting it lifts word features
+      to {word:.3f}; the word + character union then reaches {union:.3f}, the best of the four
+      representations compared. The two linear models remain statistically indistinguishable
+      (McNemar p = {p_mc:.2f}). All numbers in this report are produced by the code in
+      <code>src/</code>; none are hand-entered.</div>
     </div>""".format(acc=best_row["accuracy"], f1=best_row["f1_macro"],
-                     n_test=p6["test_rows"], gain=
-                     next(r["f1_macro_mean"] for r in p4["representation_comparison"] if r["representation"] == "char")
-                     - next(r["f1_macro_mean"] for r in p4["representation_comparison"] if r["representation"] == "word"),
+                     n_test=p6["test_rows"], base=baseline["accuracy"],
+                     word_default=repr_f1["word_default"], word=repr_f1["word"],
+                     union=repr_f1["union"],
                      p_mc=next(r["p_value"] for r in p6["mcnemar"]
                                if {r["model_a"], r["model_b"]} == {"Linear SVM", "Logistic Regression"})))
 

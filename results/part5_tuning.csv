@@ -1,11 +1,11 @@
 ﻿model,params,cv_f1_macro,cv_std
-Naive Bayes,{'alpha': 0.1},0.7139,0.0028
-Naive Bayes,{'alpha': 0.5},0.6973,0.0044
-Naive Bayes,{'alpha': 1.0},0.6618,0.0069
-Linear SVM,"{'C': 0.25, 'class_weight': 'balanced', 'max_iter': 5000}",0.8038,0.0009
-Linear SVM,"{'C': 0.5, 'class_weight': 'balanced', 'max_iter': 5000}",0.8056,0.0022
-Linear SVM,"{'C': 1.0, 'class_weight': 'balanced', 'max_iter': 5000}",0.8041,0.0029
-Linear SVM,"{'C': 2.0, 'class_weight': 'balanced', 'max_iter': 5000}",0.7996,0.0046
-Logistic Regression,"{'C': 0.5, 'class_weight': 'balanced', 'max_iter': 1000}",0.7742,0.0032
-Logistic Regression,"{'C': 1.0, 'class_weight': 'balanced', 'max_iter': 1000}",0.7883,0.0022
-Logistic Regression,"{'C': 2.0, 'class_weight': 'balanced', 'max_iter': 1000}",0.7957,0.0011
+Naive Bayes,{'alpha': 0.1},0.7386,0.0022
+Naive Bayes,{'alpha': 0.5},0.7232,0.0049
+Naive Bayes,{'alpha': 1.0},0.6749,0.0072
+Linear SVM,"{'C': 0.25, 'class_weight': 'balanced', 'max_iter': 5000}",0.8185,0.0033
+Linear SVM,"{'C': 0.5, 'class_weight': 'balanced', 'max_iter': 5000}",0.8189,0.002
+Linear SVM,"{'C': 1.0, 'class_weight': 'balanced', 'max_iter': 5000}",0.8123,0.0043
+Linear SVM,"{'C': 2.0, 'class_weight': 'balanced', 'max_iter': 5000}",0.8062,0.007
+Logistic Regression,"{'C': 0.5, 'class_weight': 'balanced', 'max_iter': 1000}",0.799,0.0019
+Logistic Regression,"{'C': 1.0, 'class_weight': 'balanced', 'max_iter': 1000}",0.8096,0.0006
+Logistic Regression,"{'C': 2.0, 'class_weight': 'balanced', 'max_iter': 1000}",0.8137,0.0035

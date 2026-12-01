@@ -5,7 +5,9 @@ folders and every figure uses the same style/fonts.
 """
 from __future__ import annotations
 
+import io
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +32,25 @@ DATASET_PAGE = "https://huggingface.co/datasets/5oni7a/Khmer-Profanity"
 LABELS = ["negative", "neutral", "positive"]
 PALETTE = {"negative": "#d1495b", "neutral": "#8d99ae", "positive": "#2a9d8f"}
 MODEL_COLORS = ["#2a9d8f", "#457b9d", "#e9c46a", "#d1495b"]
+
+
+def _force_utf8_stdout() -> None:
+    """Windows consoles default to cp1252 and cannot print Khmer (they raise
+    UnicodeEncodeError or silently print '?'). Switch stdout to UTF-8 on import
+    so every script that prints Khmer text works."""
+    stream = sys.stdout
+    reconfigure = getattr(stream, "reconfigure", None)
+    if callable(reconfigure):
+        try:
+            reconfigure(encoding="utf-8", errors="replace")
+            return
+        except (AttributeError, ValueError):
+            pass
+    if hasattr(stream, "buffer"):
+        sys.stdout = io.TextIOWrapper(stream.buffer, encoding="utf-8", errors="replace")
+
+
+_force_utf8_stdout()
 
 
 def setup_matplotlib() -> None:

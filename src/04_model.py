@@ -1,6 +1,6 @@
 """PART 5 - Data mining algorithm implementation.
 
-Trains three classifiers on character n-gram TF-IDF features:
+Trains three classifiers on word + character n-gram TF-IDF features:
   1. Multinomial Naive Bayes
   2. Linear Support Vector Machine (LinearSVC)
   3. Logistic Regression (multinomial)
@@ -25,7 +25,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, f1_score
 from sklearn.model_selection import StratifiedKFold, cross_validate, train_test_split
 from sklearn.naive_bayes import MultinomialNB
-from sklearn.pipeline import Pipeline
+from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.svm import LinearSVC
 
 from common import (
@@ -39,12 +39,26 @@ from common import (
 RANDOM_STATE = 42
 LABELS = ["negative", "neutral", "positive"]
 
+# scikit-learn's default token_pattern is (?u)\b\w\w+\b. Khmer combining vowels
+# and subscripts are not \w, so the default pattern cuts every word at its first
+# vowel (e.g. "ឆ្ងាញ់" is dropped entirely, "ចង់" becomes "ចង"). Splitting on
+# whitespace only keeps each Khmer word whole.
+TOKEN_PATTERN = r"[^\s]+"
 
-def vectorizer() -> TfidfVectorizer:
-    # Character n-grams were the winning representation in Part 4: Khmer has
-    # no spaces between words, so character sequences capture word stems,
-    # prefixes and particles that the segmented word tokens split apart.
-    return TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), min_df=3, sublinear_tf=True)
+
+def vectorizer() -> FeatureUnion:
+    """Word + character TF-IDF union.
+
+    Part 4 compares three representations and shows that whitespace-tokenised
+    word n-grams and character n-grams carry complementary signal, and that
+    combining them gives the strongest model. The word analyser must pass
+    TOKEN_PATTERN, otherwise Khmer words are split at their first vowel.
+    """
+    word = TfidfVectorizer(
+        ngram_range=(1, 2), min_df=2, sublinear_tf=True, token_pattern=TOKEN_PATTERN
+    )
+    char = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), min_df=3, sublinear_tf=True)
+    return FeatureUnion([("word", word), ("char", char)])
 
 
 def make_model(kind: str, **params) -> Pipeline:
@@ -95,7 +109,7 @@ def main() -> None:
         for params in spec["grid"]:
             pipe = make_model(spec["kind"], **params)
             res = cross_validate(pipe, X_train, y_train, cv=tune_cv,
-                                 scoring="f1_macro", n_jobs=1)
+                                 scoring="f1_macro", n_jobs=-1)
             mean, std = float(res["test_score"].mean()), float(res["test_score"].std())
             tuning_rows.append({"model": spec["name"], "params": str(params),
                                 "cv_f1_macro": round(mean, 4), "cv_std": round(std, 4)})
@@ -115,7 +129,7 @@ def main() -> None:
     for key, spec in TUNING_GRIDS.items():
         pipe = make_model(spec["kind"], **best_params[key])
         t0 = time.perf_counter()
-        res = cross_validate(pipe, X_train, y_train, cv=final_cv, scoring=scoring, n_jobs=1)
+        res = cross_validate(pipe, X_train, y_train, cv=final_cv, scoring=scoring, n_jobs=-1)
         cv_seconds = time.perf_counter() - t0
         cv_rows.append({
             "model": spec["name"],
@@ -178,9 +192,11 @@ def main() -> None:
         {
             "split": {"train": len(X_train), "test": len(X_test), "test_size": 0.2,
                       "random_state": RANDOM_STATE, "stratified": True},
-            "features": {"type": "TF-IDF char_wb", "ngram_range": [2, 5], "min_df": 3,
+            "features": {"type": "TF-IDF word(1-2) + char_wb(2-5) union",
+                         "token_pattern": TOKEN_PATTERN, "word_min_df": 2,
+                         "char_ngram_range": [2, 5], "char_min_df": 3,
                          "sublinear_tf": True,
-                         "n_features": int(len(fitted["svm"][1].named_steps["tfidf"].vocabulary_))},
+                         "n_features": int(len(fitted["svm"][1].named_steps["tfidf"].get_feature_names_out()))},
             "tuning": tuning_rows,
             "best_params": best_params,
             "cv_results": cv_rows,

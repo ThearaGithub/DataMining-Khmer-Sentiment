@@ -47,10 +47,6 @@
   "distinctive_tokens": {
     "negative": [
       [
-        "mi",
-        6.367
-      ],
-      [
         "ងែង",
         6.058
       ],
@@ -67,14 +63,6 @@
         5.762
       ],
       [
-        "gg",
-        5.688
-      ],
-      [
-        "mii",
-        5.632
-      ],
-      [
         "ដៀល",
         5.509
       ],
@@ -83,16 +71,28 @@
         5.364
       ],
       [
-        "ah",
-        5.338
+        "ភ្លើ",
+        4.796
       ],
       [
-        "kda",
-        5.188
+        "ចោរ",
+        4.769
       ],
       [
-        "anh",
-        5.188
+        "ក្ដា",
+        4.713
+      ],
+      [
+        "ខ្ជះខ្ជាយ",
+        4.683
+      ],
+      [
+        "អាណិត",
+        4.622
+      ],
+      [
+        "ឡប់",
+        4.556
       ]
     ],
     "neutral": [
@@ -105,11 +105,11 @@
         6.48
       ],
       [
-        "ប្រាំបី",
+        "ខណ្ឌ",
         6.408
       ],
       [
-        "ខណ្ឌ",
+        "ប្រាំបី",
         6.408
       ],
       [
@@ -129,6 +129,10 @@
         6.157
       ],
       [
+        "ការប្រើប្រាស់",
+        6.057
+      ],
+      [
         "កំពង់ធំ",
         6.057
       ],
@@ -137,11 +141,7 @@
         6.057
       ],
       [
-        "ការប្រើប្រាស់",
-        6.057
-      ],
-      [
-        "ភោជនីយដ្ឋាន",
+        "ទ្វីប",
         5.946
       ]
     ],
@@ -175,6 +175,10 @@
         2.888
       ],
       [
+        "អាកោ",
+        2.805
+      ],
+      [
         "នៃណ៍",
         2.805
       ],
@@ -183,15 +187,11 @@
         2.805
       ],
       [
-        "អាកោ",
-        2.805
-      ],
-      [
         "ក្បូរ",
         2.714
       ],
       [
-        "ជ័យជម្នះ",
+        "សរសេីរ",
         2.614
       ]
     ]
@@ -199,12 +199,12 @@
   "representation_comparison": [
     {
       "representation": "word",
-      "features": 11456,
-      "accuracy_mean": 0.6205,
-      "accuracy_std": 0.0047,
-      "f1_macro_mean": 0.5999,
-      "f1_macro_std": 0.0045,
-      "fit_seconds": 2.15
+      "features": 41546,
+      "accuracy_mean": 0.8231,
+      "accuracy_std": 0.003,
+      "f1_macro_mean": 0.8108,
+      "f1_macro_std": 0.0037,
+      "fit_seconds": 1.98
     },
     {
       "representation": "char",
@@ -213,18 +213,28 @@
       "accuracy_std": 0.0023,
       "f1_macro_mean": 0.8069,
       "f1_macro_std": 0.003,
-      "fit_seconds": 19.3
+      "fit_seconds": 7.28
     },
     {
       "representation": "union",
-      "features": 40145,
-      "accuracy_mean": 0.8063,
-      "accuracy_std": 0.0031,
-      "f1_macro_mean": 0.7984,
-      "f1_macro_std": 0.0033,
-      "fit_seconds": 17.98
+      "features": 70235,
+      "accuracy_mean": 0.828,
+      "accuracy_std": 0.0034,
+      "f1_macro_mean": 0.8183,
+      "f1_macro_std": 0.0044,
+      "fit_seconds": 10.03
     }
   ],
+  "feature_selection": {
+    "method": "SelectKBest(chi2)",
+    "k": 20000,
+    "n_features_before": 70235,
+    "n_features_after": 20000,
+    "retained_pct": 28.48,
+    "accuracy_mean": 0.8286,
+    "f1_macro_mean": 0.8189,
+    "fit_seconds": 9.18
+  },
   "language_counts": {
     "Khmer": 17713,
     "Latin-only": 923,

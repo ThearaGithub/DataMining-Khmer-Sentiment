@@ -105,6 +105,28 @@ def main() -> None:
     for name, rep in reports.items():
         print(f"\n--- {name} ---\n{rep}")
 
+    # ---- reference point: majority-class baseline ------------------------
+    # A model is only useful if it beats "always predict the biggest class".
+    # The majority class is taken from the TRAINING split, never the test set.
+    train_idx = data["train_index"]
+    y_train = pd.read_csv(CLEAN_FILE)["sentiment"].iloc[train_idx]
+    majority = str(y_train.value_counts().idxmax())
+    base_pred = np.full(len(y_test), majority, dtype=object)
+    baseline = {
+        "strategy": f"always predict '{majority}'",
+        "majority_class": majority,
+        "train_share_pct": round(100 * float((y_train == majority).mean()), 2),
+        "accuracy": round(float(accuracy_score(y_test, base_pred)), 4),
+        "f1_macro": round(float(f1_score(y_test, base_pred, average="macro", zero_division=0)), 4),
+        "f1_weighted": round(
+            float(f1_score(y_test, base_pred, average="weighted", zero_division=0)), 4
+        ),
+    }
+    print(f"\nMajority-class baseline ({baseline['strategy']}): "
+          f"accuracy={baseline['accuracy']:.4f}  macro-F1={baseline['f1_macro']:.4f}")
+    print(f"  best model gains {100 * (comp.iloc[0]['accuracy'] - baseline['accuracy']):.1f} "
+          f"accuracy points over the baseline")
+
     # ---- McNemar tests between the three models -------------------------
     mc_rows = []
     for i, a in enumerate(MODEL_KEYS):
@@ -120,13 +142,41 @@ def main() -> None:
     mc.to_csv(RESULTS / "part6_mcnemar.csv", index=False, encoding="utf-8-sig")
     print("\nMcNemar tests:\n", mc.to_string(index=False))
 
+    # ---- which model is genuinely best? ---------------------------------
+    # A 0.002 difference in macro-F1 is not evidence of a real difference.
+    # Any model whose McNemar test against the top model is not significant is
+    # reported as statistically tied instead of being ranked by a rounding error.
+    top = str(comp.iloc[0]["model"])
+    ties = []
+    for row in mc_rows:
+        pair = {row["model_a"], row["model_b"]}
+        if top in pair and not row["significant_at_0.05"]:
+            ties.append(sorted(pair - {top})[0])
+    if ties:
+        verdict = (
+            f"{top} has the highest macro-F1, but it is statistically "
+            f"indistinguishable from {', '.join(ties)} "
+            f"(exact McNemar, p >= 0.05). We therefore report a tie rather "
+            f"than claiming one algorithm is definitively better."
+        )
+    else:
+        verdict = (
+            f"{top} has the highest macro-F1 and significantly outperforms "
+            f"every other model (exact McNemar, p < 0.05)."
+        )
+    print("\nVerdict:", verdict)
+
     cv = pd.read_csv(RESULTS / "part5_cv_results.csv")
     save_json(
         {
             "test_rows": int(len(y_test)),
             "comparison": rows,
             "per_class": per_class_rows,
+            "baseline": baseline,
             "mcnemar": mc_rows,
+            "best_model": top,
+            "statistical_ties_with_best": ties,
+            "verdict": verdict,
             "cross_validation": cv.to_dict(orient="records"),
             "best_model": comp.iloc[0]["model"],
             "confusion_matrices": {
@@ -149,11 +199,13 @@ def main() -> None:
         for bar, v in zip(bars, cdf[col]):
             ax.text(bar.get_x() + bar.get_width() / 2, v + 0.008, f"{v:.3f}",
                     ha="center", fontsize=8)
+    ax.axhline(baseline["accuracy"], color="#d1495b", ls="--", lw=1.6,
+               label=f"Majority baseline ({baseline['accuracy']:.3f})")
     ax.set_xticks(x, order)
     ax.set_ylim(0, 1)
     ax.set_ylabel("Score on the held-out 20% test set")
     ax.set_title("Part 6 - Model comparison")
-    ax.legend(frameon=False, ncols=3, loc="upper center", bbox_to_anchor=(0.5, -0.14))
+    ax.legend(frameon=False, ncols=4, loc="upper center", bbox_to_anchor=(0.5, -0.14))
     fig.tight_layout()
     fig.savefig(FIGURES / "part6_model_comparison.png")
     plt.close(fig)
