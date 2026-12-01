@@ -1,0 +1,37 @@
+
+==========================================================================
+PART 5 - DATA MINING ALGORITHM IMPLEMENTATION
+==========================================================================
+Rows: 18,704  |  train: 14,963  |  test: 3,741
+Train class counts: {'negative': 5726, 'neutral': 2487, 'positive': 6750}
+
+Tuning Naive Bayes...
+  {'alpha': 0.1}  macro-F1 = 0.7386 (+/- 0.0022)
+  {'alpha': 0.5}  macro-F1 = 0.7232 (+/- 0.0049)
+  {'alpha': 1.0}  macro-F1 = 0.6749 (+/- 0.0072)
+  -> best: {'alpha': 0.1} (macro-F1 0.7386)
+
+Tuning Linear SVM...
+  {'C': 0.25, 'class_weight': 'balanced', 'max_iter': 5000}  macro-F1 = 0.8185 (+/- 0.0033)
+  {'C': 0.5, 'class_weight': 'balanced', 'max_iter': 5000}  macro-F1 = 0.8189 (+/- 0.0020)
+  {'C': 1.0, 'class_weight': 'balanced', 'max_iter': 5000}  macro-F1 = 0.8123 (+/- 0.0043)
+  {'C': 2.0, 'class_weight': 'balanced', 'max_iter': 5000}  macro-F1 = 0.8062 (+/- 0.0070)
+  -> best: {'C': 0.5, 'class_weight': 'balanced', 'max_iter': 5000} (macro-F1 0.8189)
+
+Tuning Logistic Regression...
+  {'C': 0.5, 'class_weight': 'balanced', 'max_iter': 1000}  macro-F1 = 0.7990 (+/- 0.0019)
+  {'C': 1.0, 'class_weight': 'balanced', 'max_iter': 1000}  macro-F1 = 0.8096 (+/- 0.0006)
+  {'C': 2.0, 'class_weight': 'balanced', 'max_iter': 1000}  macro-F1 = 0.8137 (+/- 0.0035)
+  -> best: {'C': 2.0, 'class_weight': 'balanced', 'max_iter': 1000} (macro-F1 0.8137)
+
+5-fold cross-validation on the training split...
+  Naive Bayes          acc=0.7551  macro-F1=0.7416
+  Linear SVM           acc=0.8352  macro-F1=0.8258
+  Logistic Regression  acc=0.8311  macro-F1=0.8221
+  Naive Bayes          test acc=0.7602  macro-F1=0.7489  fit=5.7s
+  Linear SVM           test acc=0.8348  macro-F1=0.8297  fit=8.4s
+  Logistic Regression  test acc=0.8332  macro-F1=0.8287  fit=14.6s
+  saved -> results\part5_model_report.json
+
+Best model on the hold-out set: Linear SVM
+Saved models -> models/

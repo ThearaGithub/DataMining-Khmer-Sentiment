@@ -99,10 +99,15 @@ Khmer OS System is harmless.
   rewrite that must **not** be merged into `main`. Never commit tokens or
   personal data.
 
-## Known inconsistencies — fix prose, not numbers
+## Presentation artifacts and known limits
 
-- McNemar says SVM vs Logistic Regression are tied (p ≈ 0.81), yet §6.6 still
-  declares SVM "the best model" on a 0.002 gap.
-- `docs/REQUIREMENT_AUDIT.md` is a point-in-time review. Its "missing majority
-  baseline", broken-tokenizer log-odds and false headline findings are already
-  fixed in code — do not restore or re-report them as current defects.
+- McNemar says SVM vs Logistic Regression are tied (**p = 0.6483**). The report,
+  slides and audit now say "tied" and justify keeping the SVM; do not reintroduce
+  a "best model" claim from the 0.002 accuracy gap.
+- `docs/REQUIREMENT_AUDIT.md` is a current status record, not a to-do list from
+  the old broken pipeline. The tokenizer bug, missing baseline, missing speaker
+  notes and screenshots are all closed — do not re-report them as defects.
+- `PRESENTATION_SCRIPT.md` (spoken script) and `PRESENTATION_DAY.md` (numbers and
+  Q&A) must stay in sync with `results/*.json`; regenerate numbers, not prose.
+- Remaining work is human-only: written dataset approval, real names on the
+  cover/slides/filename, and per-member contribution evidence.

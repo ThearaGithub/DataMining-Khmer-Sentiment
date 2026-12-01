@@ -81,6 +81,7 @@
         <li>References</li>
         <li>Appendix A – Repository and Reproducibility</li>
         <li>Appendix B – Submission Checklist</li>
+        <li>Appendix C – Part 5 Execution Evidence</li>
       </ol>
       <div class="box"><b>Summary of results.</b> The tuned linear SVM on a union of word and
       character TF-IDF features reached <b>83.5% accuracy</b> and a <b>macro F1 of
@@ -832,4 +833,21 @@ python src/07_report.py          # Parts 1 &amp; 8 - this report + slides</code>
         <li>File naming convention <code>GroupName_DataMining_FinalProject</code> – rename the
         project folder to your official group name before submitting.</li>
       </ul>
+
+      <h1 class="part">Appendix C – Part 5 Execution Evidence</h1>
+      <p>The Part 5 rubric asks for "screenshots or visual evidence" that the algorithms
+      actually run on the project dataset. The image below is the console output of
+      <code>python src/04_model.py</code>, captured from the real run on this machine and
+      rendered to an image; the unmodified text transcript is committed alongside it as
+      <code>report/evidence/part5_console.txt</code>.</p>
+      <img src="evidence/part5_console.png" alt="Part 5 console output"
+           style="width:100%; border:1px solid #d8dde6; border-radius:4px;">
+      <p class="caption">Figure C.1 – Part 5 execution: grid search over three algorithms,
+      five-fold cross-validation on the training split, and final hold-out scores
+      (Linear SVM 0.8348 accuracy, 0.8297 macro F1).</p>
+      <p>Three details are visible in the transcript that a summary table hides. The
+      hyper-parameter search is per-model and its winner is not always the default
+      setting; cross-validation runs on the training split only, so the test rows never
+      influence tuning; and the fit times are reported per model, which is why the SVM is
+      preferred over Logistic Regression when the two are statistically tied.</p>
     </div></body></html>
