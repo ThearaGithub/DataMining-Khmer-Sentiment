@@ -78,3 +78,18 @@ Answer with the truth and the written request. If approval is not in hand, say s
 
 1. **Dataset provenance and approval** — unstated licence, no dataset card. We requested written approval and will not redistribute raw text.
 2. **Scope** — the comments are food and restaurant discussion, not general public opinion. Part 1's framing is wider than what the data supports; Part 8 states the limit.
+
+---
+
+## Dataset approval request (send before presenting)
+
+> Dear [Instructor],
+>
+> For our final project (Topic 6, Social Media Sentiment Analysis) we intend to use the publicly available *Khmer-Profanity* corpus (5oni7a/Khmer-Profanity, Hugging Face), 25,668 Khmer comments with three sentiment labels.
+>
+> May we confirm that this is acceptable before we present?
+>
+> - Dataset: https://huggingface.co/datasets/5oni7a/Khmer-Profanity
+> - The uploader does not state a licence. We will not redistribute the raw text beyond the course submission.
+> - No personal data is published: comments are public text only, with no usernames or profiles.
+
