@@ -1211,9 +1211,9 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         with Image.open(shot) as im:
             w_px, h_px = im.size
         width, height = 11.4, 11.4 * h_px / w_px
-        if height > 3.75:
-            height, width = 3.75, 3.75 * w_px / h_px
-        slide.shapes.add_picture(str(shot), Inches((13.333 - width) / 2), Inches(3.35),
+        if height > 3.55:
+            height, width = 3.55, 3.55 * w_px / h_px
+        slide.shapes.add_picture(str(shot), Inches((13.333 - width) / 2), Inches(3.6),
                                  width=Inches(width), height=Inches(height))
 
     # Speaker notes: one per slide, with the student responsible for presenting it.
