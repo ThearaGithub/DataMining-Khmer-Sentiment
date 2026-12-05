@@ -116,5 +116,5 @@ grep the prose for the old claim and edit it.
   approval request.
 - Remaining work is human-only: written dataset approval (the user has chosen
   not to pursue it), per-member contribution evidence, and one rehearsal. Member
-  names are on the cover and in the speaker notes (five members: Sotheara,
-  Sivcheng, Youpheng, Sela, Udomvirak).
+  names are on the cover and in the speaker notes (four members: Sotheara,
+  Sivcheng, Youpheng, Sela).

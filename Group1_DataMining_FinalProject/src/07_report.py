@@ -259,8 +259,8 @@ def build_html() -> str:
       <h2>{esc(SUBTITLE)}</h2>
       <div class="meta">
         <b>Group:</b> {esc(GROUP)}<br>
-        <b>Group members:</b> Khon Sotheara, Theng Sivcheng, Cheang Youpheng,<br>
-        Chea Sela, Khann Udomvirak<br>
+        <b>Group members:</b> Khon Sotheara, Theng Sivcheng,<br>
+        Cheang Youpheng, Chea Sela<br>
         <b>Course:</b> {esc(COURSE)}<br>
         <b>Software:</b> Python 3.14 (pandas, NumPy, Matplotlib, scikit-learn)<br>
         <b>Date:</b> {esc(DATE)}
@@ -1221,6 +1221,17 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         slide.shapes.add_picture(str(shot), Inches((13.333 - width) / 2), Inches(3.6),
                                  width=Inches(width), height=Inches(height))
 
+    # 14 backup - the model applied to comments collected after training.
+    # Numbers are fixed snapshots of that run; the collected CSV lives outside the
+    # repo (personal data) and is not read at build time.
+    add_slide("Backup - applied to a thread collected today", [
+        "17 comments from a public Khmer Facebook thread, collected after training",
+        "Predicted: 13 neutral, 4 negative, 0 positive",
+        "14 of 17 sit below a 0.5 decision margin (median 0.23, in-domain median 1.5)",
+        "No ground truth for these comments - a deployment demo, not an accuracy claim",
+        "Every low-margin comment is exactly what a human reviewer would receive",
+    ], number=14)
+
     # Speaker notes: one per slide, with the student responsible for presenting it.
     # Instruction §10 grades the oral defence, and every member must be able to
     # answer questions on any part, so the notes name the owner and the key point.
@@ -1244,18 +1255,22 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         f"{repr_f1['union']:.3f} macro F1.",
         "Presenter: Sela. Explain Naive Bayes, Linear SVM and Logistic Regression in one "
         "sentence each, then the tuning protocol: 3-fold CV on the training split only.",
-        f"Presenter: Udomvirak. Report the leading model, then say explicitly that it is "
+        f"Presenter: Sela. Report the leading model, then say explicitly that it is "
         f"statistically tied with Logistic Regression. Quote the majority-class baseline "
         f"({p6['baseline']['accuracy']:.1%}) so the {best_row['accuracy']:.1%} has a reference point.",
-        "Presenter: Udomvirak. Neutral has high recall but lower precision; most errors sit at "
+        "Presenter: Sela. Neutral has high recall but lower precision; most errors sit at "
         "small decision margins, which is what makes human review viable.",
-        "Presenter: Udomvirak. Point at the strongest patterns per class and connect them to "
+        "Presenter: Youpheng. Point at the strongest patterns per class and connect them to "
         "the Part 4 log-odds analysis; the two independent methods agree.",
         "Presenter: all (Sotheara closes). Repeat the baseline, the three main limitations and "
         "the next steps. Invite questions on any part; any member may answer.",
         "Presenter: Sela, only if asked. Backup slide: this is the real console "
         "run behind Part 5. Point at the saved results file and the final scores; do not "
         "read the tuning grid aloud.",
+        "Presenter: Sela, only if asked. Backup slide: we ran the saved model on 17 "
+        "comments pulled from a public Khmer thread today. Say clearly that there are no "
+        "labels for them, so this shows deployment and triage, not accuracy. The point is "
+        "the margins: 14 of 17 are below 0.5, which is the human-review queue from slide 12.",
     ]
     for slide, text in zip(prs.slides, notes):
         slide.notes_slide.notes_text_frame.text = text

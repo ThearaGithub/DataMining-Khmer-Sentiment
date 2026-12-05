@@ -1,2 +1,8 @@
 # Pipeline run logs (generated artifacts).
 Group1_DataMining_FinalProject/logs/
+
+# Local social-media collection (contains personal data; never commit).
+fb_collect/
+.agents/
+.claude/
+skills-lock.json

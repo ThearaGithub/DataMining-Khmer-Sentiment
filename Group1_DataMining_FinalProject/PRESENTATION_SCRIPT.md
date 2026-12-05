@@ -1,11 +1,11 @@
 # Presentation Script
 
-Companion to `report/Khmer_Sentiment_Slides.pptx` (12 slides plus a backup slide 13, shown only if asked to prove the pipeline ran).
+Companion to `report/Khmer_Sentiment_Slides.pptx` (12 slides plus two backup slides, shown only if asked: 13 proves the pipeline ran, 14 shows the saved model applied to comments collected after training).
 Say it in your own words where you can. The figures are the part to keep exact; every one below is checked against `results/*.json`.
 
 Target: **10 minutes speaking + 5 minutes questions.** Word counts assume about 140 words per minute.
 
-Before the day: rehearse the hand-offs at least twice so nobody waits for a cue. Ownership below assumes the five-member split in `Instruction.docx` §3.1 (Parts 1+2+8 / 3 / 4 / 5 / 6+7).
+Before the day: rehearse the hand-offs at least twice so nobody waits for a cue. Ownership below assumes the four-member split (Parts 1+2+8 / 3 / 4+7 / 5+6).
 
 ---
 
@@ -91,7 +91,7 @@ Logistic Regression gives calibrated probabilities through a softmax, which is u
 
 All three see exactly the same sixty-one thousand five hundred and twenty-four TF-IDF values. We tuned each one with three-fold cross-validation, on the training split only, never on the test set.
 
-## Slide 9 — Results · Udomvirak · 1:00
+## Slide 9 — Results · Sela · 1:00
 
 These are the results on the held-out test set: three thousand seven hundred and forty-one comments the models never saw.
 
@@ -101,7 +101,7 @@ But the reference point matters more than the headline. Always answering "positi
 
 Naive Bayes is significantly worse; McNemar gives p below 0.001. The two linear models, SVM and Logistic Regression, are statistically tied, with p equal to 0.65. We report that as a tie. We keep the SVM because the slowest model trains in under ten seconds, and we would take Logistic Regression if we needed probabilities.
 
-## Slide 10 — Errors · Udomvirak · 0:45
+## Slide 10 — Errors · Sela · 0:45
 
 Where is it wrong? Positive is the strongest class, at F1 0.852. Negative is slightly behind, at 0.824.
 
@@ -109,7 +109,7 @@ Neutral is the interesting one. Its recall is high, 0.842, but its precision is 
 
 The errors are also concentrated at small decision margins. Median margin for a correct prediction is 1.5; for a wrong one it is 0.47. That is practically useful: low-margin comments are exactly the ones to send to a human reviewer.
 
-## Slide 11 — What it learned · Udomvirak · 0:50
+## Slide 11 — What it learned · Youpheng · 0:50
 
 Finally, what did the model actually learn?
 
@@ -174,9 +174,8 @@ All three models: Naive Bayes 0.7602 / 0.7489, Linear SVM 0.8348 / 0.8297, Logis
 | 1-4 (title, problem, RQs, dataset) | Sotheara |
 | 5-6 (pipeline, cleaning) | Sivcheng |
 | 7 (tokenizer finding) | Youpheng |
-| 8 (algorithms) | Sela |
-| 9-10 (results, errors) | Udomvirak |
-| 11 (what the model learned) | Udomvirak |
+| 8-10 (algorithms, results, errors) | Sela |
+| 11 (what the model learned) | Youpheng |
 | 12 (conclusion) | Sotheara closes |
 
 Rule: whoever is asked a question answers it — do not hand it to the "owner" of that part. Part 8 requires everyone to be able to answer on any part.
