@@ -1242,46 +1242,50 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     p2s = tf.add_paragraph()
     p2s.text = SUBTITLE
     p2s.font.size, p2s.font.color.rgb = Pt(22), RGBColor(0xDC, 0xEE, 0xEA)
-    meta = slide.shapes.add_textbox(Inches(0.95), Inches(5.25), Inches(11), Inches(1.0))
-    mt = meta.text_frame
-    mt.text = f"{COURSE}   |   {GROUP}   |   {DATE}"
-    mt.paragraphs[0].font.size = Pt(16)
-    mt.paragraphs[0].font.color.rgb = RGBColor(0xDC, 0xEE, 0xEA)
-
-    # Institutional strip across the top: the DSE mark is white on dark red and
-    # the FE mark is dark blue, so both need a light background to read.
-    strip = slide.shapes.add_shape(1, Inches(0), Inches(0), prs.slide_width, Inches(1.02))
-    strip.fill.solid()
-    strip.fill.fore_color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-    strip.line.fill.background()
-    logos = [("rupp.png", 0.66), ("fe.png", 0.56), ("dse.png", 0.61)]
-    gap = 0.9
-    rows = []
-    for name, h in logos:
-        path = REPORT / "evidence" / "logos" / name
-        if not path.exists():
-            rows.append(None)
-            continue
-        with Image.open(path) as im:
-            w_px, h_px = im.size
-        rows.append((path, h * w_px / h_px, h))
-    total = sum(r[1] for r in rows if r) + gap * (len(logos) - 1)
-    x = (13.333 - total) / 2
-    for row in rows:
-        if not row:
-            continue
-        path, w, h = row
-        slide.shapes.add_picture(str(path), Inches(x), Inches((1.02 - h) / 2),
-                                 width=Inches(w), height=Inches(h))
-        x += w + gap
-
-    # Which institutions the three marks stand for.
-    names = slide.shapes.add_textbox(Inches(0.7), Inches(5.02), Inches(11.9), Inches(0.4))
+    # Who we are, in the order a reader expects: institution, faculty,
+    # programme, then the course details. White on navy, because the mint tint
+    # used before disappeared against the background at projector distance.
+    rule = slide.shapes.add_shape(1, Inches(0.93), Inches(4.92), Inches(2.6), Inches(0.045))
+    rule.fill.solid()
+    rule.fill.fore_color.rgb = TEAL
+    rule.line.fill.background()
+    names = slide.shapes.add_textbox(Inches(0.9), Inches(5.1), Inches(11.9), Inches(0.45))
     nm = names.text_frame.paragraphs[0]
     nm.text = ("Royal University of Phnom Penh   ·   Faculty of Engineering   ·   "
                "Data Science and Engineering")
-    nm.font.size = Pt(13)
-    nm.font.color.rgb = RGBColor(0x9E, 0xC5, 0xBE)
+    nm.font.size, nm.font.bold = Pt(17), True
+    nm.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+
+    meta = slide.shapes.add_textbox(Inches(0.95), Inches(5.62), Inches(11), Inches(0.45))
+    mt = meta.text_frame
+    mt.text = f"{COURSE}   |   {GROUP}   |   {DATE}"
+    mt.paragraphs[0].font.size = Pt(15)
+    mt.paragraphs[0].font.color.rgb = RGBColor(0xB9, 0xD3, 0xCE)
+
+    # Institutional strip across the top: the DSE mark is white on dark red and
+    # the FE mark is dark blue, so both need a light background to read.
+    band_h = 1.35
+    strip = slide.shapes.add_shape(1, Inches(0), Inches(0), prs.slide_width, Inches(band_h))
+    strip.fill.solid()
+    strip.fill.fore_color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+    strip.line.fill.background()
+    hair = slide.shapes.add_shape(1, Inches(0), Inches(band_h), prs.slide_width, Inches(0.05))
+    hair.fill.solid()
+    hair.fill.fore_color.rgb = TEAL
+    hair.line.fill.background()
+    # Equal optical sizes (the seal is finely drawn, the DSE tile is a solid
+    # block, so it needs to be a shade shorter) spread evenly across the band.
+    for name, h, cx_in in zip(("rupp.png", "fe.png", "dse.png"),
+                              (0.92, 0.78, 0.86), (4.05, 6.67, 9.29)):
+        path = REPORT / "evidence" / "logos" / name
+        if not path.exists():
+            continue
+        with Image.open(path) as im:
+            w_px, h_px = im.size
+        w = h * w_px / h_px
+        slide.shapes.add_picture(str(path), Inches(cx_in - w / 2),
+                                 Inches((band_h - h) / 2),
+                                 width=Inches(w), height=Inches(h))
 
     # 2 problem
     add_slide("The problem", [
