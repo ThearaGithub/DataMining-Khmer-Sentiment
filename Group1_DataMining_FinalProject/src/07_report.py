@@ -1198,11 +1198,38 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     p2s = tf.add_paragraph()
     p2s.text = SUBTITLE
     p2s.font.size, p2s.font.color.rgb = Pt(22), RGBColor(0xDC, 0xEE, 0xEA)
-    meta = slide.shapes.add_textbox(Inches(0.95), Inches(5.6), Inches(11), Inches(1.2))
+    meta = slide.shapes.add_textbox(Inches(0.95), Inches(5.25), Inches(11), Inches(1.0))
     mt = meta.text_frame
     mt.text = f"{COURSE}   |   {GROUP}   |   {DATE}"
     mt.paragraphs[0].font.size = Pt(16)
     mt.paragraphs[0].font.color.rgb = RGBColor(0xDC, 0xEE, 0xEA)
+
+    # Institutional logos on a white strip: the DSE mark is white on dark red and
+    # the FE mark is dark blue, so neither reads directly on the navy background.
+    strip = slide.shapes.add_shape(1, Inches(0), Inches(6.32), prs.slide_width, Inches(1.18))
+    strip.fill.solid()
+    strip.fill.fore_color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+    strip.line.fill.background()
+    logos = [("rupp.png", 0.78), ("fe.png", 0.66), ("dse.png", 0.72)]
+    gap = 1.0
+    widths = []
+    for name, h in logos:
+        path = REPORT / "evidence" / "logos" / name
+        if not path.exists():
+            widths.append(None)
+            continue
+        with Image.open(path) as im:
+            w_px, h_px = im.size
+        widths.append((path, h * w_px / h_px, h))
+    total = sum(w for row in widths if row for w in (row[1],)) + gap * (len(logos) - 1)
+    x = (13.333 - total) / 2
+    for row in widths:
+        if not row:
+            continue
+        path, w, h = row
+        slide.shapes.add_picture(str(path), Inches(x), Inches(6.32 + (1.18 - h) / 2),
+                                 width=Inches(w), height=Inches(h))
+        x += w + gap
 
     # 2 problem
     add_slide("The problem", [
