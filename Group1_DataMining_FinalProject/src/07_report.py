@@ -1271,17 +1271,19 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "Predicted 13 neutral, 4 negative, 0 positive - 14 of 17 below a 0.5 margin",
         "No ground truth: a deployment demo, and exactly the pile a human would review",
     ], with_image=True, number=14)
-    photos = REPORT / "evidence" / "collected_post_photos.png"
-    if photos.exists():
-        with Image.open(photos) as im:
+    post = REPORT / "evidence" / "collected_post_full.png"
+    if post.exists():
+        with Image.open(post) as im:
             w_px, h_px = im.size
         ph = 3.35
         pw = ph * w_px / h_px
-        slide.shapes.add_picture(str(photos), Inches(2.0), Inches(3.55),
+        gap = 0.45
+        cw, ch = 6.3, 3.25
+        left = (13.333 - (pw + gap + cw)) / 2
+        slide.shapes.add_picture(str(post), Inches(left), Inches(3.55),
                                  width=Inches(pw), height=Inches(ph))
         chart = FIGURES / "slide_collected_margins.png"
-        cw, ch = 6.45, 3.3
-        slide.shapes.add_picture(str(chart), Inches(2.0 + pw + 0.4), Inches(3.55),
+        slide.shapes.add_picture(str(chart), Inches(left + pw + gap), Inches(3.6),
                                  width=Inches(cw), height=Inches(ch))
 
     # Speaker notes: one per slide, with the student responsible for presenting it.
