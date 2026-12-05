@@ -1,6 +1,6 @@
 # Presentation Script
 
-Companion to `report/Khmer_Sentiment_Slides.pptx` (12 slides plus three backup slides, shown only if asked: 13 proves the pipeline ran, 14 shows the saved model applied to 64 comments from a 96-comment sale post, 15 shows the same model on a smaller 17-comment thread).
+Companion to `report/Khmer_Sentiment_Slides.pptx` (14 slides plus one backup slide: 12 and 13 are the live check on new comments and are part of the talk, 15 is the console proof shown only if asked).
 Say it in your own words where you can. The figures are the part to keep exact; every one below is checked against `results/*.json`.
 
 Target: **10 minutes speaking + 5 minutes questions.** Word counts assume about 140 words per minute.
@@ -9,7 +9,7 @@ Before the day: rehearse the hand-offs at least twice so nobody waits for a cue.
 
 ---
 
-## Slide 1 — Title · Sotheara · 0:40
+## Slide 1 — Title · Sotheara · 0:35
 
 Good morning. We are Group 1, and our project is sentiment analysis of Khmer social-media comments.
 
@@ -19,7 +19,7 @@ One thing before we start, so there is no confusion later. Our comments come fro
 
 I will start with the problem and the data, then hand over to each member for their part.
 
-## Slide 2 — The problem · Sotheara · 0:45
+## Slide 2 — The problem · Sotheara · 0:40
 
 Why does this problem matter? Cambodians discuss brands, restaurants and services in Khmer, on Facebook and YouTube. That discussion is useful, but it arrives as thousands of comments a day, and nobody can read it all.
 
@@ -27,7 +27,7 @@ Khmer makes this harder than English. It is a low-resource language: there are f
 
 So the task is a three-class classification problem, and the output has to be measurable, comparable and explainable. A number that cannot be explained does not help a business decide anything.
 
-## Slide 3 — Research questions · Sotheara · 0:35
+## Slide 3 — Research questions · Sotheara · 0:30
 
 That gives us three research questions.
 
@@ -37,7 +37,7 @@ Second, which text representation and which algorithm perform best, and why? Tha
 
 Third, which words and which error patterns characterise each class? Accuracy alone tells us how often we are right, not what the model is looking at.
 
-## Slide 4 — Dataset · Sotheara · 0:45
+## Slide 4 — Dataset · Sotheara · 0:40
 
 Our dataset is the Khmer-Profanity corpus from Hugging Face. It is public, and it has twenty-five thousand six hundred and sixty-eight comments, each labelled negative, neutral or positive.
 
@@ -45,7 +45,7 @@ Two honest observations. The file has only two columns, text and label, so there
 
 It is suspicious because it is artificial. There are nearly six thousand nine hundred duplicate texts, and after cleaning we have eighteen thousand seven hundred and four unique comments instead. Sivcheng will show what that did to the class balance.
 
-## Slide 5 — Method · Sivcheng and Youpheng · 1:00
+## Slide 5 — Method · Sivcheng and Youpheng · 0:50
 
 Thank you. Here is the whole pipeline on one slide, and I will walk it left to right.
 
@@ -61,7 +61,7 @@ In Part 7 we look at feature weights and errors.
 
 One technical point that decides whether the results are honest: TF-IDF is fitted on the training split only. If we fitted it on everything, the vocabulary would contain test words and every number after that would be inflated.
 
-## Slide 6 — Cleaning · Sivcheng · 0:50
+## Slide 6 — Cleaning · Sivcheng · 0:45
 
 Cleaning removed six thousand nine hundred and sixty-four rows, twenty-seven percent of the file. Almost all of that is duplicates, plus forty-six texts that carried two different labels.
 
@@ -69,7 +69,7 @@ This is the finding I want you to remember from my part. The raw file looked per
 
 So the balance was manufactured by copying rows, and neutral is genuinely the smallest class, at seventeen percent. Every metric we report later is macro-averaged for exactly this reason. Youpheng will explain why the text representation mattered even more than the cleaning.
 
-## Slide 7 — Tokenizer · Youpheng · 1:10
+## Slide 7 — Tokenizer · Youpheng · 1:00
 
 This is the most important slide in the presentation, and it is not about the algorithm.
 
@@ -79,7 +79,7 @@ We compared four representations. With the default tokenizer, word features reac
 
 Read that gap again: twenty-one points from a tokenizer setting. The difference between our three classifiers is about eight points, and most of that is Naive Bayes. So the representation mattered more than the model choice, and that is our answer to research question two.
 
-## Slide 8 — Algorithms · Sela · 0:55
+## Slide 8 — Algorithms · Sela · 0:50
 
 With the features fixed, we trained three classical classifiers.
 
@@ -91,7 +91,7 @@ Logistic Regression gives calibrated probabilities through a softmax, which is u
 
 All three see exactly the same sixty-one thousand five hundred and twenty-four TF-IDF values. We tuned each one with three-fold cross-validation, on the training split only, never on the test set.
 
-## Slide 9 — Results · Sela · 1:00
+## Slide 9 — Results · Sela · 0:50
 
 These are the results on the held-out test set: three thousand seven hundred and forty-one comments the models never saw.
 
@@ -101,7 +101,7 @@ But the reference point matters more than the headline. Always answering "positi
 
 Naive Bayes is significantly worse; McNemar gives p below 0.001. The two linear models, SVM and Logistic Regression, are statistically tied, with p equal to 0.65. We report that as a tie. We keep the SVM because the slowest model trains in under ten seconds, and we would take Logistic Regression if we needed probabilities.
 
-## Slide 10 — Errors · Sela · 0:45
+## Slide 10 — Errors · Sela · 0:40
 
 Where is it wrong? Positive is the strongest class, at F1 0.852. Negative is slightly behind, at 0.824.
 
@@ -109,7 +109,7 @@ Neutral is the interesting one. Its recall is high, 0.842, but its precision is 
 
 The errors are also concentrated at small decision margins. Median margin for a correct prediction is 1.5; for a wrong one it is 0.47. That is practically useful: low-margin comments are exactly the ones to send to a human reviewer.
 
-## Slide 11 — What it learned · Youpheng · 0:50
+## Slide 11 — What it learned · Youpheng · 0:45
 
 Finally, what did the model actually learn?
 
@@ -121,7 +121,27 @@ For neutral, the features are short factual statements with place vocabulary.
 
 The important check is that this comes from the model's own weights, independently of the Part 4 log-odds analysis on raw counts, and the two agree. When two different methods point at the same words, the pattern is probably real and not an artefact of one model.
 
-## Slide 12 — Conclusion · Sotheara · 0:55
+## Slide 12 — Live check, sale post · Sela · 0:40
+
+Before the conclusion, here is the model on comments it has never seen.
+
+We opened a public furniture post with 96 comments in a browser, expanded the hidden comments and replies, and collected 64 comments that contain text.
+
+The model predicted 51 neutral, 12 positive and one negative. Only seven of the 64 sit below a 0.5 margin.
+
+Read the chart, not the bars one by one. The low-margin comments at the bottom are all questions — can you lower the price, do you have instalments. The confident ones are short praise: beautiful, I will take one.
+
+These comments have no labels, so this is not accuracy. It is the model working on new data, and it is the review queue from Part 6.
+
+## Slide 13 — Live check, small thread · Sela · 0:30
+
+A second, smaller thread: 17 comments.
+
+Here the pattern reverses — 14 of the 17 are below the threshold. But the reason is the same. Short praise is decided confidently; questions and bargaining are not.
+
+Two threads, different sizes, one behaviour. That is what we would hand to a human reviewer.
+
+## Slide 14 — Conclusion · Sotheara · 0:45
 
 To close.
 
@@ -139,7 +159,7 @@ Thank you. We are happy to take questions on any part, and any member can answer
 
 ## If you are running long
 
-Cut, in this order: the last two bullets on Slide 8, the per-language detail on Slide 10, and the log-odds cross-check on Slide 11. Never cut the baseline on Slide 9 or the tokenizer finding on Slide 7 — those are the marks.
+Cut, in this order: Slide 13 (the 17-comment thread; say one sentence over Slide 12 instead), the last two bullets on Slide 8, the per-language detail on Slide 10, and the log-odds cross-check on Slide 11. Never cut the baseline on Slide 9, the tokenizer finding on Slide 7, or Slide 12 — a live result on new data is the most convincing thing in the talk.
 
 ## If you are running short
 
@@ -176,7 +196,9 @@ All three models: Naive Bayes 0.7602 / 0.7489, Linear SVM 0.8348 / 0.8297, Logis
 | 7 (tokenizer finding) | Youpheng |
 | 8-10 (algorithms, results, errors) | Sela |
 | 11 (what the model learned) | Youpheng |
-| 12 (conclusion) | Sotheara closes |
+| 12-13 (live check on new comments) | Sela |
+| 14 (conclusion) | Sotheara closes |
+| 15 (backup, console proof) | Sela, only if asked |
 
 Rule: whoever is asked a question answers it — do not hand it to the "owner" of that part. Part 8 requires everyone to be able to answer on any part.
 

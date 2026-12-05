@@ -1289,33 +1289,7 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     ], with_image=True, number=11)
     add_image(slide, "slide_top_words.png", top=3.4, max_h=3.75)
 
-    # 12 conclusion
-    add_slide("Conclusion", [
-        f"Classical models reach {best_row['accuracy']:.1%} accuracy / {best_row['f1_macro']:.3f} macro F1",
-        "Text representation mattered more than algorithm choice",
-        "Useful for triage: route low-margin comments to humans",
-        "Limits: label noise, one domain, no metadata, no transformer baseline",
-        "Next: verified annotations, XLM-R baseline, aspect-based sentiment, dashboard",
-    ], number=12)
-
-    # 13 backup - only shown if asked to prove the pipeline really ran
-    slide = add_slide("Backup - the pipeline really ran", [
-        f"Linear SVM: {best_row['accuracy']:.1%} accuracy, {best_row['f1_macro']:.3f} macro F1",
-        f"Majority-class baseline: {p6['baseline']['accuracy']:.1%}",
-        "SVM vs Logistic Regression: McNemar p = 0.648 (statistical tie)",
-        "Screen capture of src/04_model.py, full transcript in Appendix C of the report",
-    ], with_image=True, number=13)
-    shot = REPORT / "evidence" / "part5_screenshot.png"
-    if shot.exists():
-        with Image.open(shot) as im:
-            w_px, h_px = im.size
-        width, height = 11.4, 11.4 * h_px / w_px
-        if height > 3.55:
-            height, width = 3.55, 3.55 * w_px / h_px
-        slide.shapes.add_picture(str(shot), Inches((13.333 - width) / 2), Inches(3.6),
-                                 width=Inches(width), height=Inches(height))
-
-    # 14-15 backup - the model applied to comments collected after training.
+    # 12-13 the model applied to comments collected after training.
     # Numbers are fixed snapshots of those runs; the collected CSVs live outside
     # the repo (personal data) and are not read at build time.
     slide_collected_demo()
@@ -1340,17 +1314,43 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
                              Inches(3.62), width=Inches(chart_w), height=Inches(ch))
         return s
 
-    demo_slide("Backup - applied to a 96-comment sale post", [
+    demo_slide("Live check - 64 comments from a sale post", [
         "64 comments collected live after training (sticker-only comments skipped)",
         "Predicted 51 neutral, 12 positive, 1 negative - only 7 of 64 below a 0.5 margin",
         "Short praise ('beautiful') is decided confidently; real questions stay near the threshold",
-    ], 14, "collected_post_18fG4.png", "slide_collected_margins_sale.png", chart_w=7.0)
+    ], 12, "collected_post_18fG4.png", "slide_collected_margins_sale.png", chart_w=7.0)
 
-    demo_slide("Backup - applied to a 17-comment thread", [
+    demo_slide("Live check - 17 comments from a small thread", [
         "17 comments from a public Khmer post, collected after training",
         "Predicted 13 neutral, 4 negative, 0 positive - 14 of 17 below a 0.5 margin",
         "No ground truth: a deployment demo, and exactly the pile a human would review",
-    ], 15, "collected_post_full.png", "slide_collected_margins.png", chart_w=6.3)
+    ], 13, "collected_post_full.png", "slide_collected_margins.png", chart_w=6.3)
+
+    # 14 conclusion
+    add_slide("Conclusion", [
+        f"Classical models reach {best_row['accuracy']:.1%} accuracy / {best_row['f1_macro']:.3f} macro F1",
+        "Text representation mattered more than algorithm choice",
+        "Useful for triage: route low-margin comments to humans",
+        "Limits: label noise, one domain, no metadata, no transformer baseline",
+        "Next: verified annotations, XLM-R baseline, aspect-based sentiment, dashboard",
+    ], number=14)
+
+    # 15 backup - only shown if asked to prove the pipeline really ran
+    slide = add_slide("Backup - the pipeline really ran", [
+        f"Linear SVM: {best_row['accuracy']:.1%} accuracy, {best_row['f1_macro']:.3f} macro F1",
+        f"Majority-class baseline: {p6['baseline']['accuracy']:.1%}",
+        "SVM vs Logistic Regression: McNemar p = 0.648 (statistical tie)",
+        "Screen capture of src/04_model.py, full transcript in Appendix C of the report",
+    ], with_image=True, number=15)
+    shot = REPORT / "evidence" / "part5_screenshot.png"
+    if shot.exists():
+        with Image.open(shot) as im:
+            w_px, h_px = im.size
+        width, height = 11.4, 11.4 * h_px / w_px
+        if height > 3.55:
+            height, width = 3.55, 3.55 * w_px / h_px
+        slide.shapes.add_picture(str(shot), Inches((13.333 - width) / 2), Inches(3.6),
+                                 width=Inches(width), height=Inches(height))
 
     # Speaker notes: one per slide, with the student responsible for presenting it.
     # Instruction §10 grades the oral defence, and every member must be able to
@@ -1382,20 +1382,19 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "small decision margins, which is what makes human review viable.",
         "Presenter: Youpheng. Point at the strongest patterns per class and connect them to "
         "the Part 4 log-odds analysis; the two independent methods agree.",
+        "Presenter: Sela. Live check, spoken part of the talk. 64 comments pulled from a "
+        "96-comment furniture post after training, with the hidden comments and replies "
+        "expanded in the browser. There are no labels, so this is deployment, not accuracy: "
+        "short praise is recognised confidently, and the low-margin comments are all price "
+        "questions, which is exactly the human-review queue from Part 6.",
+        "Presenter: Sela. The same model on a smaller 17-comment thread, where most margins "
+        "sit below 0.5. Contrast the two threads in one sentence: the model is decisive on "
+        "repeated short praise and unsure on questions, whatever the thread size.",
         "Presenter: all (Sotheara closes). Repeat the baseline, the three main limitations and "
         "the next steps. Invite questions on any part; any member may answer.",
         "Presenter: Sela, only if asked. Backup slide: this is the real console "
         "run behind Part 5. Point at the saved results file and the final scores; do not "
         "read the tuning grid aloud.",
-        "Presenter: Sela, only if asked. Backup slide: we ran the saved model on 64 "
-        "comments pulled live from a 96-comment furniture post, after expanding the hidden "
-        "comments and replies. There are no labels, so this is deployment and triage, not "
-        "accuracy: short praise is recognised confidently, and the low-margin comments are "
-        "all price questions, which is exactly the human-review queue from slide 12.",
-        "Presenter: Sela, only if asked. Backup slide: the same model on a smaller 17-comment "
-        "thread, where most margins sit below 0.5. Contrast the two threads: the model is "
-        "decisive on repeated short praise and unsure on questions, whether or not the "
-        "thread is large.",
     ]
     for slide, text in zip(prs.slides, notes):
         slide.notes_slide.notes_text_frame.text = text
