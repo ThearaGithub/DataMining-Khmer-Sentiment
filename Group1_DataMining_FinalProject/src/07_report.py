@@ -1242,29 +1242,19 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     p2s = tf.add_paragraph()
     p2s.text = SUBTITLE
     p2s.font.size, p2s.font.color.rgb = Pt(22), RGBColor(0xDC, 0xEE, 0xEA)
-    # Who we are, in the order a reader expects: institution, faculty,
-    # programme, then the course details. White on navy, because the mint tint
-    # used before disappeared against the background at projector distance.
-    rule = slide.shapes.add_shape(1, Inches(0.93), Inches(4.92), Inches(2.6), Inches(0.045))
+    rule = slide.shapes.add_shape(1, Inches(0.93), Inches(4.98), Inches(2.6), Inches(0.045))
     rule.fill.solid()
     rule.fill.fore_color.rgb = TEAL
     rule.line.fill.background()
-    names = slide.shapes.add_textbox(Inches(0.9), Inches(5.1), Inches(11.9), Inches(0.45))
-    nm = names.text_frame.paragraphs[0]
-    nm.text = ("Royal University of Phnom Penh   ·   Faculty of Engineering   ·   "
-               "Data Science and Engineering")
-    nm.font.size, nm.font.bold = Pt(17), True
-    nm.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-
-    meta = slide.shapes.add_textbox(Inches(0.95), Inches(5.62), Inches(11), Inches(0.45))
+    meta = slide.shapes.add_textbox(Inches(0.93), Inches(5.16), Inches(11), Inches(0.45))
     mt = meta.text_frame
     mt.text = f"{COURSE}   |   {GROUP}   |   {DATE}"
-    mt.paragraphs[0].font.size = Pt(15)
-    mt.paragraphs[0].font.color.rgb = RGBColor(0xB9, 0xD3, 0xCE)
+    mt.paragraphs[0].font.size = Pt(16)
+    mt.paragraphs[0].font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
 
     # Institutional strip across the top: the DSE mark is white on dark red and
     # the FE mark is dark blue, so both need a light background to read.
-    band_h = 1.35
+    band_h = 1.68
     strip = slide.shapes.add_shape(1, Inches(0), Inches(0), prs.slide_width, Inches(band_h))
     strip.fill.solid()
     strip.fill.fore_color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
@@ -1273,19 +1263,29 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     hair.fill.solid()
     hair.fill.fore_color.rgb = TEAL
     hair.line.fill.background()
-    # Equal optical sizes (the seal is finely drawn, the DSE tile is a solid
-    # block, so it needs to be a shade shorter) spread evenly across the band.
-    for name, h, cx_in in zip(("rupp.png", "fe.png", "dse.png"),
-                              (0.92, 0.78, 0.86), (4.05, 6.67, 9.29)):
+    # Each mark carries its own name underneath, because on a projector nobody
+    # reads an unlabelled crest. Equal optical sizes: the seal is finely drawn
+    # and the DSE tile is a solid block, so it needs to be a shade shorter.
+    marks = [("rupp.png", 0.82, 3.4, "Royal University of Phnom Penh"),
+             ("fe.png", 0.70, 6.67, "Faculty of Engineering"),
+             ("dse.png", 0.77, 9.94, "Data Science and Engineering")]
+    for name, h, cx_in, label in marks:
         path = REPORT / "evidence" / "logos" / name
         if not path.exists():
             continue
         with Image.open(path) as im:
             w_px, h_px = im.size
         w = h * w_px / h_px
-        slide.shapes.add_picture(str(path), Inches(cx_in - w / 2),
-                                 Inches((band_h - h) / 2),
+        slide.shapes.add_picture(str(path), Inches(cx_in - w / 2), Inches(0.18),
                                  width=Inches(w), height=Inches(h))
+        cap = slide.shapes.add_textbox(Inches(cx_in - 1.6), Inches(1.12),
+                                       Inches(3.2), Inches(0.42))
+        cap.text_frame.word_wrap = True
+        cp = cap.text_frame.paragraphs[0]
+        cp.text = label
+        cp.alignment = PP_ALIGN.CENTER
+        cp.font.size, cp.font.bold = Pt(11.5), True
+        cp.font.color.rgb = RGBColor(0x14, 0x2A, 0x4A)
 
     # 2 problem
     add_slide("The problem", [
