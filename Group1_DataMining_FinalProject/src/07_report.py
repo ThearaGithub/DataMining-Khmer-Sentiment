@@ -258,7 +258,7 @@ def build_html() -> str:
       <h1>{esc(TITLE)}</h1>
       <h2>{esc(SUBTITLE)}</h2>
       <div class="meta">
-        <b>Group:</b> {esc(GROUP)} (rename to your official group name)<br>
+        <b>Group:</b> {esc(GROUP)}<br>
         <b>Group members:</b> Student 1, Student 2, Student 3, Student 4,<br>
         Student 5, Student 6<br>
         <b>Course:</b> {esc(COURSE)}<br>
@@ -538,10 +538,15 @@ def build_html() -> str:
       <h2>4.3 Which words signal which sentiment</h2>
       {word_table}
       <p>The log-odds ratio with an informative Dirichlet prior compares each word against the rest
-      of the corpus. Negative comments are dominated by direct criticism and informal pronouns
-      (<i>ខក</i> “disappointed”, <i>អញ</i> “I/me”, <i>មិន</i> “not”); neutral comments contain
-      descriptive, place-like vocabulary (districts, roads, numbers); positive comments contain
-      evaluation words (<i>ល្អ</i> “good”, <i>ស្រស់ស្អាត</i> “beautiful”).</p>
+      of the corpus. The ranking is restricted to Khmer-script tokens, because the corpus also
+      contains about 900 Latin-only comments whose romanised fragments would otherwise fill the
+      top of the list without carrying sentiment. Negative comments are dominated by insults and
+      direct criticism (<i>ងែង</i> “stupid”, <i>ជេ</i> “to curse”, <i>ដៀល</i> “to mock”,
+      <i>ចោរ</i> “thief”); neutral comments contain numbers and administrative or place
+      vocabulary (<i>ប្រាំបួន</i> “nine”, <i>ខណ្ឌ</i> “district”, <i>រថយន្ត</i> “car”);
+      positive comments contain evaluation words (<i>រស់ជាតិ</i> “flavour”,
+      <i>ស្រស់ស្អាត</i> “beautiful”, <i>រ៉ូមែនទិក</i> “romantic”). This is the first evidence
+      that the corpus carries a real sentiment signal rather than annotation noise.</p>
       {figure('part4_distinctive_words.png', 'Figure 4.2 – Ten most distinctive words per class (log-odds against the other classes).')}
 
       <h2>4.4 Feature-engineering decision</h2>
