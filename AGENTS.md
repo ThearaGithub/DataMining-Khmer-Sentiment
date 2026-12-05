@@ -11,10 +11,9 @@
   §3.1 table is 1:1, the section headings give Part 2 *and* Part 3 to Student 2.
   Follow the table; the slides and script already assume it.
 - Submission requires the folder to be named `GroupName_DataMining_FinalProject`.
-  It is still `Group1_…`. The cover now lists the five real members and the
-  speaker notes name them; the group name is still "Group 1" (`GROUP` in
-  `src/07_report.py`). Renaming the folder and updating `GROUP` are
-  submission-time steps, and `07` must be rerun afterwards.
+  The official group name is **"Group 1"**, so the existing folder
+  `Group1_DataMining_FinalProject/` already satisfies the pattern — no rename is
+  needed. The cover lists the five real members and the speaker notes name them.
 
 ## Commands
 
@@ -115,7 +114,7 @@ grep the prose for the old claim and edit it.
   numbers). `PRESENTATION_SCRIPT.md` is the single presentation document: timed
   spoken script, number sheet, slide ownership, Q&A answers and the dataset
   approval request.
-- Remaining work is human-only: written dataset approval, the official group
-  name in `GROUP` plus the folder rename, per-member contribution evidence, and
-  one rehearsal. Member names are already on the cover and in the speaker notes
-  (five members: Sotheara, Sivcheng, Youpheng, Sela, Udomvirak).
+- Remaining work is human-only: written dataset approval (the user has chosen
+  not to pursue it), per-member contribution evidence, and one rehearsal. Member
+  names are on the cover and in the speaker notes (five members: Sotheara,
+  Sivcheng, Youpheng, Sela, Udomvirak).
