@@ -85,6 +85,10 @@ grep the prose for the old claim and edit it.
 - `07` rebuilds only the `slide_*.png` figures; charts made by `05`/`06` are
   inputs. Figure titles carry no "Part N" prefix — part numbers belong in the
   report and the script, not on a projected chart.
+- The title slide's three marks need a white band: the DSE mark is white on
+  maroon and vanishes on the navy background. Each mark carries its own name
+  underneath in dark type — an unlabelled crest reads as decoration, and the
+  institution names cannot live in one faint line at the bottom.
 - Khmer renders as empty boxes without a Khmer Unicode font ("Khmer OS System" /
   "Khmer UI"), which affects matplotlib via `setup_matplotlib()` and the PDF. A
   log warning about a missing *bold* weight is harmless.
