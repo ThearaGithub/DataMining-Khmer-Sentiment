@@ -259,8 +259,8 @@ def build_html() -> str:
       <h2>{esc(SUBTITLE)}</h2>
       <div class="meta">
         <b>Group:</b> {esc(GROUP)}<br>
-        <b>Group members:</b> Student 1, Student 2, Student 3, Student 4,<br>
-        Student 5, Student 6<br>
+        <b>Group members:</b> Khon Sotheara, Theng Sivcheng, Cheang Youpheng,<br>
+        Chea Sela, Khann Udomvirak<br>
         <b>Course:</b> {esc(COURSE)}<br>
         <b>Software:</b> Python 3.14 (pandas, NumPy, Matplotlib, scikit-learn)<br>
         <b>Date:</b> {esc(DATE)}
@@ -1225,35 +1225,35 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     # Instruction §10 grades the oral defence, and every member must be able to
     # answer questions on any part, so the notes name the owner and the key point.
     notes = [
-        "Presenter: all (Student 1 leads). Introduce the group and the headline result. "
+        "Presenter: all (Sotheara leads). Introduce the group and the headline result. "
         "Be precise about the domain: these are food and restaurant comments, not all "
         "Cambodian public opinion.",
-        "Presenter: Student 1 (Part 1). Explain why reading comments manually does not scale "
+        "Presenter: Sotheara (Part 1). Explain why reading comments manually does not scale "
         "and why an interpretable classical model is the right tool at this stage.",
-        "Presenter: Student 1. Read the three research questions aloud; RQ2 is about the text "
+        "Presenter: Sotheara. Read the three research questions aloud; RQ2 is about the text "
         "representation as much as about the algorithm.",
-        "Presenter: Student 1 (Part 2). State plainly that the raw file has only two columns; "
+        "Presenter: Sotheara (Part 2). State plainly that the raw file has only two columns; "
         "this limits attribute analysis and is listed as a limitation, not hidden.",
-        "Presenter: Student 2 (Part 3) and Student 3 (Part 4). Walk the pipeline left to "
+        "Presenter: Sivcheng (Part 3) and Youpheng (Part 4). Walk the pipeline left to "
         "right. Emphasise that TF-IDF is fitted on the training split only, to avoid leakage.",
-        "Presenter: Student 2. Explain duplicate and label-conflict removal, and why the true "
+        "Presenter: Sivcheng. Explain duplicate and label-conflict removal, and why the true "
         "class balance is 45/38/17 rather than the artificial 1:1:1 in the raw file.",
-        f"Presenter: Student 3. This is the key finding. scikit-learn's default tokenizer was "
+        f"Presenter: Youpheng. This is the key finding. scikit-learn's default tokenizer was "
         f"cutting Khmer words at the first vowel; fixing it raised word features from "
         f"{repr_f1['word_default']:.3f} to {repr_f1['word']:.3f}, and the union reached "
         f"{repr_f1['union']:.3f} macro F1.",
-        "Presenter: Student 4. Explain Naive Bayes, Linear SVM and Logistic Regression in one "
+        "Presenter: Sela. Explain Naive Bayes, Linear SVM and Logistic Regression in one "
         "sentence each, then the tuning protocol: 3-fold CV on the training split only.",
-        f"Presenter: Student 5. Report the leading model, then say explicitly that it is "
+        f"Presenter: Udomvirak. Report the leading model, then say explicitly that it is "
         f"statistically tied with Logistic Regression. Quote the majority-class baseline "
         f"({p6['baseline']['accuracy']:.1%}) so the {best_row['accuracy']:.1%} has a reference point.",
-        "Presenter: Student 5. Neutral has high recall but lower precision; most errors sit at "
+        "Presenter: Udomvirak. Neutral has high recall but lower precision; most errors sit at "
         "small decision margins, which is what makes human review viable.",
-        "Presenter: Student 6. Point at the strongest patterns per class and connect them to "
+        "Presenter: Udomvirak. Point at the strongest patterns per class and connect them to "
         "the Part 4 log-odds analysis; the two independent methods agree.",
-        "Presenter: all (Student 1 closes). Repeat the baseline, the three main limitations and "
+        "Presenter: all (Sotheara closes). Repeat the baseline, the three main limitations and "
         "the next steps. Invite questions on any part; any member may answer.",
-        "Presenter: Student 4, only if asked. Backup slide: this is the real console "
+        "Presenter: Sela, only if asked. Backup slide: this is the real console "
         "run behind Part 5. Point at the saved results file and the final scores; do not "
         "read the tuning grid aloud.",
     ]

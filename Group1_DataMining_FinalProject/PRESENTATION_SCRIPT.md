@@ -5,11 +5,11 @@ Say it in your own words where you can. The figures are the part to keep exact; 
 
 Target: **10 minutes speaking + 5 minutes questions.** Word counts assume about 140 words per minute.
 
-Before the day: replace "Student 1–6" with real names on the cover and in the hand-offs, and rehearse the hand-offs at least twice so nobody waits for a cue.
+Before the day: rehearse the hand-offs at least twice so nobody waits for a cue. Ownership below assumes the five-member split in `Instruction.docx` §3.1 (Parts 1+2+8 / 3 / 4 / 5 / 6+7).
 
 ---
 
-## Slide 1 — Title · Student 1 · 0:40
+## Slide 1 — Title · Sotheara · 0:40
 
 Good morning. We are Group 1, and our project is sentiment analysis of Khmer social-media comments.
 
@@ -19,7 +19,7 @@ One thing before we start, so there is no confusion later. Our comments come fro
 
 I will start with the problem and the data, then hand over to each member for their part.
 
-## Slide 2 — The problem · Student 1 · 0:45
+## Slide 2 — The problem · Sotheara · 0:45
 
 Why does this problem matter? Cambodians discuss brands, restaurants and services in Khmer, on Facebook and YouTube. That discussion is useful, but it arrives as thousands of comments a day, and nobody can read it all.
 
@@ -27,7 +27,7 @@ Khmer makes this harder than English. It is a low-resource language: there are f
 
 So the task is a three-class classification problem, and the output has to be measurable, comparable and explainable. A number that cannot be explained does not help a business decide anything.
 
-## Slide 3 — Research questions · Student 1 · 0:35
+## Slide 3 — Research questions · Sotheara · 0:35
 
 That gives us three research questions.
 
@@ -37,15 +37,15 @@ Second, which text representation and which algorithm perform best, and why? Tha
 
 Third, which words and which error patterns characterise each class? Accuracy alone tells us how often we are right, not what the model is looking at.
 
-## Slide 4 — Dataset · Student 1 · 0:45
+## Slide 4 — Dataset · Sotheara · 0:45
 
 Our dataset is the Khmer-Profanity corpus from Hugging Face. It is public, and it has twenty-five thousand six hundred and sixty-eight comments, each labelled negative, neutral or positive.
 
 Two honest observations. The file has only two columns, text and label, so there is no date, no author and no topic. And the classes look perfectly balanced, one third each, which for real comments is suspicious rather than lucky.
 
-It is suspicious because it is artificial. There are nearly six thousand nine hundred duplicate texts, and after cleaning we have eighteen thousand seven hundred and four unique comments instead. Student 2 will show what that did to the class balance.
+It is suspicious because it is artificial. There are nearly six thousand nine hundred duplicate texts, and after cleaning we have eighteen thousand seven hundred and four unique comments instead. Sivcheng will show what that did to the class balance.
 
-## Slide 5 — Method · Student 2 and Student 3 · 1:00
+## Slide 5 — Method · Sivcheng and Youpheng · 1:00
 
 Thank you. Here is the whole pipeline on one slide, and I will walk it left to right.
 
@@ -61,15 +61,15 @@ In Part 7 we look at feature weights and errors.
 
 One technical point that decides whether the results are honest: TF-IDF is fitted on the training split only. If we fitted it on everything, the vocabulary would contain test words and every number after that would be inflated.
 
-## Slide 6 — Cleaning · Student 2 · 0:50
+## Slide 6 — Cleaning · Sivcheng · 0:50
 
 Cleaning removed six thousand nine hundred and sixty-four rows, twenty-seven percent of the file. Almost all of that is duplicates, plus forty-six texts that carried two different labels.
 
 This is the finding I want you to remember from my part. The raw file looked perfectly balanced at one-third per class. After removing duplicates, the real distribution is eight thousand four hundred and thirty-eight positive, seven thousand one hundred and fifty-eight negative, and only three thousand one hundred and eight neutral.
 
-So the balance was manufactured by copying rows, and neutral is genuinely the smallest class, at seventeen percent. Every metric we report later is macro-averaged for exactly this reason. Student 3 will explain why the text representation mattered even more than the cleaning.
+So the balance was manufactured by copying rows, and neutral is genuinely the smallest class, at seventeen percent. Every metric we report later is macro-averaged for exactly this reason. Youpheng will explain why the text representation mattered even more than the cleaning.
 
-## Slide 7 — Tokenizer · Student 3 · 1:10
+## Slide 7 — Tokenizer · Youpheng · 1:10
 
 This is the most important slide in the presentation, and it is not about the algorithm.
 
@@ -79,7 +79,7 @@ We compared four representations. With the default tokenizer, word features reac
 
 Read that gap again: twenty-one points from a tokenizer setting. The difference between our three classifiers is about eight points, and most of that is Naive Bayes. So the representation mattered more than the model choice, and that is our answer to research question two.
 
-## Slide 8 — Algorithms · Student 4 · 0:55
+## Slide 8 — Algorithms · Sela · 0:55
 
 With the features fixed, we trained three classical classifiers.
 
@@ -91,7 +91,7 @@ Logistic Regression gives calibrated probabilities through a softmax, which is u
 
 All three see exactly the same sixty-one thousand five hundred and twenty-four TF-IDF values. We tuned each one with three-fold cross-validation, on the training split only, never on the test set.
 
-## Slide 9 — Results · Student 5 · 1:00
+## Slide 9 — Results · Udomvirak · 1:00
 
 These are the results on the held-out test set: three thousand seven hundred and forty-one comments the models never saw.
 
@@ -101,7 +101,7 @@ But the reference point matters more than the headline. Always answering "positi
 
 Naive Bayes is significantly worse; McNemar gives p below 0.001. The two linear models, SVM and Logistic Regression, are statistically tied, with p equal to 0.65. We report that as a tie. We keep the SVM because the slowest model trains in under ten seconds, and we would take Logistic Regression if we needed probabilities.
 
-## Slide 10 — Errors · Student 5 · 0:45
+## Slide 10 — Errors · Udomvirak · 0:45
 
 Where is it wrong? Positive is the strongest class, at F1 0.852. Negative is slightly behind, at 0.824.
 
@@ -109,7 +109,7 @@ Neutral is the interesting one. Its recall is high, 0.842, but its precision is 
 
 The errors are also concentrated at small decision margins. Median margin for a correct prediction is 1.5; for a wrong one it is 0.47. That is practically useful: low-margin comments are exactly the ones to send to a human reviewer.
 
-## Slide 11 — What it learned · Student 6 · 0:50
+## Slide 11 — What it learned · Udomvirak · 0:50
 
 Finally, what did the model actually learn?
 
@@ -121,7 +121,7 @@ For neutral, the features are short factual statements with place vocabulary.
 
 The important check is that this comes from the model's own weights, independently of the Part 4 log-odds analysis on raw counts, and the two agree. When two different methods point at the same words, the pattern is probably real and not an artefact of one model.
 
-## Slide 12 — Conclusion · Student 1 · 0:55
+## Slide 12 — Conclusion · Sotheara · 0:55
 
 To close.
 
@@ -171,13 +171,13 @@ All three models: Naive Bayes 0.7602 / 0.7489, Linear SVM 0.8348 / 0.8297, Logis
 
 | Slides | Owner |
 |---|---|
-| 1–4 (title, problem, RQs, dataset) | Student 1 |
-| 5–6 (pipeline, cleaning) | Student 2 |
-| 7 (tokenizer finding) | Student 3 |
-| 8 (algorithms) | Student 4 |
-| 9–10 (results, errors) | Student 5 |
-| 11 (what the model learned) | Student 6 |
-| 12 (conclusion) | Student 1 closes |
+| 1-4 (title, problem, RQs, dataset) | Sotheara |
+| 5-6 (pipeline, cleaning) | Sivcheng |
+| 7 (tokenizer finding) | Youpheng |
+| 8 (algorithms) | Sela |
+| 9-10 (results, errors) | Udomvirak |
+| 11 (what the model learned) | Udomvirak |
+| 12 (conclusion) | Sotheara closes |
 
 Rule: whoever is asked a question answers it — do not hand it to the "owner" of that part. Part 8 requires everyone to be able to answer on any part.
 
