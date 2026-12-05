@@ -1,6 +1,6 @@
 # Presentation Script
 
-Companion to `report/Khmer_Sentiment_Slides.pptx` (16 slides: 15 spoken plus one backup; 13 and 14 are the live check on new comments, 16 is the console proof shown only if asked).
+Companion to `report/Khmer_Sentiment_Slides.pptx` (17 slides: 15 spoken, 16 is References left up while questions are taken, 17 is the console proof shown only if asked).
 Say it in your own words where you can. The figures are the part to keep exact; every one below is checked against `results/*.json`.
 
 Target: **10 minutes speaking + 5 minutes questions.** Word counts assume about 140 words per minute.
@@ -165,6 +165,10 @@ We are explicit about four limits. The labels are noisy and unaudited. The data 
 
 Thank you. We are happy to take questions on any part, and any member can answer.
 
+## Slide 16 — References · Sotheara · 0:00
+
+Leave this up as the closing slide. It is not spoken: it is there so anyone can see where every number and method came from - the dataset card, scikit-learn, pandas, McNemar's test and the two standard textbooks for TF-IDF, Naive Bayes and evaluation metrics. The full list, plus the reproducibility appendix, is in the report.
+
 ---
 
 ## If you are running long
@@ -208,7 +212,8 @@ All three models: Naive Bayes 0.7602 / 0.7489, Linear SVM 0.8348 / 0.8297, Logis
 | 12 (what the model learned) | Youpheng |
 | 13-14 (live check on new comments) | Sela |
 | 15 (conclusion) | Sotheara closes |
-| 16 (backup, console proof) | Sela, only if asked |
+| 16 (references) | Sotheara, left up for questions |
+| 17 (backup, console proof) | Sela, only if asked |
 
 Rule: whoever is asked a question answers it — do not hand it to the "owner" of that part. Part 8 requires everyone to be able to answer on any part.
 

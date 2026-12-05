@@ -1400,15 +1400,14 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     ], with_image=True)
     add_image(slide, "part6_per_class_f1.png", top=3.35, max_h=3.7, max_w=10.0)
 
-    # 10 confusion
+    # 11 errors
     slide = add_slide("Where the model is confused", [
-        "Positive is detected best (F1 ~0.84)",
-        "Neutral has high recall but lower precision - it absorbs ambiguous comments",
-        "Errors concentrate at small decision margins",
+        "Positive is the strongest class (F1 0.852), negative close behind (0.824)",
+        "Errors sit at small margins: median 1.5 when right, 0.47 when wrong",
     ], with_image=True)
     add_image(slide, "part6_confusion_matrices.png", top=3.45, max_h=3.6)
 
-    # 11 knowledge
+    # 12 knowledge
     slide = add_slide("What the model learned", [
         "Negative: blunt pronouns and direct criticism (ខក, អញ, មិន, ដៀល)",
         "Positive: evaluation words (ល្អ, ស្អាត, ឆ្ងាញ់)",
@@ -1422,24 +1421,25 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     slide_collected_demo()
     slide_collected_sale_post()
 
-    def demo_slide(title, caption, post_name, chart_name, comments, chart_w=5.75):
+    def demo_slide(title, caption, post_name, chart_name, comments, chart_w=5.4):
         """Post on the left, three real comments in the middle, margins on the right."""
         s = add_slide(title, [])
-        cap = s.shapes.add_textbox(Inches(0.62), Inches(1.3), Inches(12.2), Inches(0.6))
+        cap = s.shapes.add_textbox(Inches(0.62), Inches(1.28), Inches(12.1), Inches(0.7))
+        cap.text_frame.word_wrap = True
         cp = cap.text_frame.paragraphs[0]
         cp.text = caption
-        cp.font.size, cp.font.color.rgb = Pt(16), RGBColor(0x5C, 0x6B, 0x7A)
+        cp.font.size, cp.font.color.rgb = Pt(14.5), RGBColor(0x5C, 0x6B, 0x7A)
         post = REPORT / "evidence" / post_name
         if not post.exists():
             return s
         with Image.open(post) as im:
             w_px, h_px = im.size
-        ph = 4.5
+        ph = 4.1
         pw = ph * w_px / h_px
         s.shapes.add_picture(str(post), Inches(0.4), Inches(2.15),
                              width=Inches(pw), height=Inches(ph))
         cx = 0.4 + pw + 0.18          # comments start right of the post capture
-        img_max = 7.25 - cx - 0.2
+        img_max = 13.0 - chart_w - 0.25 - cx
         y = 2.15
         for cname, label in comments:
             cpath = REPORT / "evidence" / "comments" / f"{cname}.png"
@@ -1462,8 +1462,8 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
                                  width=Inches(img_w), height=Inches(img_h))
             y += card_h + 0.2
         ch = chart_w * 3.25 / 6.3
-        s.shapes.add_picture(str(FIGURES / chart_name), Inches(7.4), Inches(2.85),
-                             width=Inches(chart_w), height=Inches(ch))
+        s.shapes.add_picture(str(FIGURES / chart_name), Inches(13.0 - chart_w),
+                             Inches(2.85), width=Inches(chart_w), height=Inches(ch))
         return s
 
     demo_slide(
@@ -1477,10 +1477,10 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
 
     demo_slide(
         "Live check - 17 comments from a small thread",
-        "17 comments from a public Khmer post; predicted 13 neutral, 4 negative, "
-        "0 positive - 14 of 17 sit below a 0.5 margin",
+        "17 comments from a public Khmer post; predicted 13 neutral, 4 negative, 0 positive - "
+        "14 of 17 below a 0.5 margin, and the negatives are banter",
         "collected_post_full.png", "slide_collected_margins.png",
-        [("thread_neutral", "neutral"), ("thread_a", "neutral"),
+        [("thread_negative", "negative"), ("thread_neutral", "neutral"),
          ("thread_b", "neutral")],
     )
 
@@ -1493,7 +1493,40 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "Next: verified annotations, XLM-R baseline, aspect-based sentiment, dashboard",
     ])
 
-    # 15 backup - only shown if asked to prove the pipeline really ran
+    # 16 references - left up while questions are taken
+    slide = add_slide("References", [])
+    refs = [
+        (f"5oni7a. Khmer-Profanity [Data set]. Hugging Face, accessed December 2026. "
+         f"{p2['source_page']}", p2["source_page"]),
+        ("Pedregosa, F. et al. (2011). Scikit-learn: Machine Learning in Python. "
+         "Journal of Machine Learning Research, 12, 2825-2830.", None),
+        ("McKinney, W. (2010). Data Structures for Statistical Computing in Python. "
+         "Proceedings of the 9th Python in Science Conference, 56-61.", None),
+        ("Monroe, B. L., Colaresi, M. P., & Quinn, K. M. (2008). Fightin' Words: Lexical "
+         "feature selection and evaluation. Political Analysis, 16(4), 372-403.", None),
+        ("McNemar, Q. (1947). Note on the sampling error of the difference between "
+         "correlated proportions. Psychometrika, 12(2), 153-157.", None),
+        ("Manning, C. D., Raghavan, P., & Schutze, H. (2008). Introduction to Information "
+         "Retrieval. Cambridge University Press.", None),
+        ("Jurafsky, D., & Martin, J. H. (2023). Speech and Language Processing (3rd ed. draft).",
+         None),
+    ]
+    body = slide.shapes.add_textbox(Inches(0.85), Inches(1.55), Inches(11.7), Inches(4.6))
+    tf = body.text_frame
+    tf.word_wrap = True
+    for i, (text, link) in enumerate(refs, 1):
+        para = tf.paragraphs[0] if i == 1 else tf.add_paragraph()
+        para.text = f"{i}.  {text}"
+        para.font.size = Pt(14.5)
+        para.font.color.rgb = RGBColor(0x33, 0x41, 0x5C)
+        para.space_after = Pt(12)
+    foot = slide.shapes.add_textbox(Inches(0.85), Inches(6.35), Inches(11.7), Inches(0.6))
+    fp = foot.text_frame.paragraphs[0]
+    fp.text = "Thank you - questions welcome on any part."
+    fp.font.size, fp.font.bold = Pt(18), True
+    fp.font.color.rgb = TEAL
+
+    # 17 backup - only shown if asked to prove the pipeline really ran
     slide = add_slide("Backup - the pipeline really ran", [
         f"Linear SVM: {best_row['accuracy']:.1%} accuracy, {best_row['f1_macro']:.3f} macro F1",
         f"Majority-class baseline: {p6['baseline']['accuracy']:.1%}",
@@ -1549,11 +1582,15 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "predicted confident and positive, a branch question stays neutral. There are no "
         "labels, so this is deployment, not accuracy; the low-margin comments are all "
         "price questions, which is exactly the human-review queue from Part 6.",
-        "Presenter: Sela. The same model on a smaller 17-comment thread, where most margins "
-        "sit below 0.5. Contrast the two threads in one sentence: the model is decisive on "
-        "repeated short praise and unsure on questions, whatever the thread size.",
+        "Presenter: Sela. The same model on a smaller 17-comment thread, where 14 of 17 "
+        "margins sit below 0.5. Point at the red comment: the model calls friendly banter "
+        "negative, which is a misread, and that is exactly why low margins go to a human. "
+        "No positive in this thread at all.",
         "Presenter: all (Sotheara closes). Repeat the baseline, the three main limitations and "
         "the next steps. Invite questions on any part; any member may answer.",
+        "Presenter: Sotheara. Leave this slide up while questions are taken. If anyone asks "
+        "where a number came from, point at the dataset card or the scikit-learn paper; the "
+        "report's References and Appendix C carry the full provenance.",
         "Presenter: Sela, only if asked. Backup slide: this is the real console "
         "run behind Part 5. Point at the saved results file and the final scores; do not "
         "read the tuning grid aloud.",
