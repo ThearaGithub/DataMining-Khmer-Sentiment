@@ -1,6 +1,6 @@
 # Presentation Script
 
-Companion to `report/Khmer_Sentiment_Slides.pptx` (12 slides plus two backup slides, shown only if asked: 13 proves the pipeline ran, 14 shows the saved model applied to comments collected after training).
+Companion to `report/Khmer_Sentiment_Slides.pptx` (12 slides plus three backup slides, shown only if asked: 13 proves the pipeline ran, 14 shows the saved model applied to 64 comments from a 96-comment sale post, 15 shows the same model on a smaller 17-comment thread).
 Say it in your own words where you can. The figures are the part to keep exact; every one below is checked against `results/*.json`.
 
 Target: **10 minutes speaking + 5 minutes questions.** Word counts assume about 140 words per minute.

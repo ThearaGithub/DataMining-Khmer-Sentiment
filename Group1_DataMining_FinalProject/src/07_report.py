@@ -1077,6 +1077,59 @@ def slide_collected_demo() -> None:
     plt.close(fig)
 
 
+def slide_collected_sale_post() -> None:
+    """Margins for the 64 comments collected from a 96-comment furniture post.
+
+    Frozen snapshot of that run, same reason as the other demo slide: the raw
+    texts are personal data and stay out of the repository.
+    """
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    setup = __import__("common").setup_matplotlib
+    setup()
+    rows = [
+        ("positive", 0.07), ("neutral", 0.09), ("neutral", 0.14), ("negative", 0.29),
+        ("neutral", 0.32), ("neutral", 0.44), ("neutral", 0.47), ("neutral", 0.50),
+        ("neutral", 0.52), ("neutral", 0.56), ("neutral", 0.56), ("neutral", 0.60),
+        ("neutral", 0.65), ("neutral", 0.66), ("neutral", 0.67), ("positive", 0.69),
+        ("neutral", 0.72), ("neutral", 0.74), ("neutral", 0.81), ("neutral", 0.82),
+        ("neutral", 0.82), ("neutral", 0.86), ("positive", 0.89), ("neutral", 0.90),
+        ("neutral", 0.91), ("neutral", 0.94), ("neutral", 1.01), ("neutral", 1.03),
+        ("neutral", 1.07), ("neutral", 1.08), ("positive", 1.10), ("neutral", 1.11),
+        ("neutral", 1.12), ("neutral", 1.13), ("neutral", 1.14), ("neutral", 1.16),
+        ("neutral", 1.16), ("neutral", 1.17), ("neutral", 1.17), ("neutral", 1.19),
+        ("neutral", 1.19), ("neutral", 1.25), ("neutral", 1.27), ("neutral", 1.32),
+        ("neutral", 1.33), ("positive", 1.38), ("neutral", 1.39), ("neutral", 1.41),
+        ("positive", 1.42), ("neutral", 1.43), ("neutral", 1.47), ("neutral", 1.50),
+        ("neutral", 1.51), ("neutral", 1.51), ("neutral", 1.52), ("neutral", 1.58),
+        ("neutral", 1.64), ("neutral", 2.18), ("positive", 4.33), ("positive", 4.33),
+        ("positive", 4.33), ("positive", 4.33), ("positive", 4.33), ("positive", 4.33),
+    ]
+    labels = [r[0] for r in rows]
+    margins = [r[1] for r in rows]
+    fig, ax = plt.subplots(figsize=(7.2, 3.6))
+    ax.barh(range(len(rows)), margins, color=[PALETTE[l] for l in labels], height=0.85)
+    ax.axvline(0.5, color="#333333", linestyle="--", linewidth=1.2)
+    ax.text(0.58, 1.5, "review threshold", fontsize=10, color="#333333")
+    ax.set_yticks([])
+    ax.set_xlim(0, 4.4)
+    ax.set_xlabel("decision margin (top class minus runner-up)", fontsize=10)
+    ax.set_title("64 collected comments, sorted by margin", fontsize=14)
+    ax.tick_params(axis="x", labelsize=9)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=PALETTE[l])
+               for l in ("neutral", "positive", "negative")]
+    ax.legend(handles, ["predicted neutral", "predicted positive", "predicted negative"],
+              loc="lower right", fontsize=9, frameon=False)
+    fig.tight_layout()
+    fig.savefig(FIGURES / "slide_collected_margins_sale.png", dpi=200)
+    plt.close(fig)
+
+
 def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     repr_f1 = {r["representation"]: r["f1_macro_mean"] for r in p4["representation_comparison"]}
     prs = Presentation()
@@ -1262,29 +1315,42 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         slide.shapes.add_picture(str(shot), Inches((13.333 - width) / 2), Inches(3.6),
                                  width=Inches(width), height=Inches(height))
 
-    # 14 backup - the model applied to comments collected after training.
-    # Numbers are fixed snapshots of that run; the collected CSV lives outside the
-    # repo (personal data) and is not read at build time.
+    # 14-15 backup - the model applied to comments collected after training.
+    # Numbers are fixed snapshots of those runs; the collected CSVs live outside
+    # the repo (personal data) and are not read at build time.
     slide_collected_demo()
-    slide = add_slide("Backup - the model applied to a new thread", [
-        "17 comments from a public Khmer post, collected after training",
-        "Predicted 13 neutral, 4 negative, 0 positive - 14 of 17 below a 0.5 margin",
-        "No ground truth: a deployment demo, and exactly the pile a human would review",
-    ], with_image=True, number=14)
-    post = REPORT / "evidence" / "collected_post_full.png"
-    if post.exists():
+    slide_collected_sale_post()
+
+    def demo_slide(title, bullets, number, post_name, chart_name, chart_w=6.3):
+        """Post screenshot on the left, margin chart on the right."""
+        s = add_slide(title, bullets, with_image=True, number=number)
+        post = REPORT / "evidence" / post_name
+        if not post.exists():
+            return s
         with Image.open(post) as im:
             w_px, h_px = im.size
         ph = 3.35
         pw = ph * w_px / h_px
-        gap = 0.45
-        cw, ch = 6.3, 3.25
-        left = (13.333 - (pw + gap + cw)) / 2
-        slide.shapes.add_picture(str(post), Inches(left), Inches(3.55),
-                                 width=Inches(pw), height=Inches(ph))
-        chart = FIGURES / "slide_collected_margins.png"
-        slide.shapes.add_picture(str(chart), Inches(left + pw + gap), Inches(3.6),
-                                 width=Inches(cw), height=Inches(ch))
+        gap = 0.5
+        ch = chart_w * 3.25 / 6.3
+        left = (13.333 - (pw + gap + chart_w)) / 2
+        s.shapes.add_picture(str(post), Inches(left), Inches(3.55),
+                             width=Inches(pw), height=Inches(ph))
+        s.shapes.add_picture(str(FIGURES / chart_name), Inches(left + pw + gap),
+                             Inches(3.62), width=Inches(chart_w), height=Inches(ch))
+        return s
+
+    demo_slide("Backup - applied to a 96-comment sale post", [
+        "64 comments collected live after training (sticker-only comments skipped)",
+        "Predicted 51 neutral, 12 positive, 1 negative - only 7 of 64 below a 0.5 margin",
+        "Short praise ('beautiful') is decided confidently; real questions stay near the threshold",
+    ], 14, "collected_post_18fG4.png", "slide_collected_margins_sale.png", chart_w=7.0)
+
+    demo_slide("Backup - applied to a 17-comment thread", [
+        "17 comments from a public Khmer post, collected after training",
+        "Predicted 13 neutral, 4 negative, 0 positive - 14 of 17 below a 0.5 margin",
+        "No ground truth: a deployment demo, and exactly the pile a human would review",
+    ], 15, "collected_post_full.png", "slide_collected_margins.png", chart_w=6.3)
 
     # Speaker notes: one per slide, with the student responsible for presenting it.
     # Instruction §10 grades the oral defence, and every member must be able to
@@ -1321,10 +1387,15 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "Presenter: Sela, only if asked. Backup slide: this is the real console "
         "run behind Part 5. Point at the saved results file and the final scores; do not "
         "read the tuning grid aloud.",
-        "Presenter: Sela, only if asked. Backup slide: we ran the saved model on 17 "
-        "comments pulled from a public Khmer thread today. Say clearly that there are no "
-        "labels for them, so this shows deployment and triage, not accuracy. The point is "
-        "the margins: 14 of 17 are below 0.5, which is the human-review queue from slide 12.",
+        "Presenter: Sela, only if asked. Backup slide: we ran the saved model on 64 "
+        "comments pulled live from a 96-comment furniture post, after expanding the hidden "
+        "comments and replies. There are no labels, so this is deployment and triage, not "
+        "accuracy: short praise is recognised confidently, and the low-margin comments are "
+        "all price questions, which is exactly the human-review queue from slide 12.",
+        "Presenter: Sela, only if asked. Backup slide: the same model on a smaller 17-comment "
+        "thread, where most margins sit below 0.5. Contrast the two threads: the model is "
+        "decisive on repeated short praise and unsure on questions, whether or not the "
+        "thread is large.",
     ]
     for slide, text in zip(prs.slides, notes):
         slide.notes_slide.notes_text_frame.text = text
