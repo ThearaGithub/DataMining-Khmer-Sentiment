@@ -2,18 +2,16 @@
 
 ## Layout
 
-- Git root is **this folder** (`Data Mining/`); the actual project lives in
+- Git root is **this folder** (`Data Mining/`); the project lives in
   `Group1_DataMining_FinalProject/`. `Instruction.docx` and
-  `Data Mining Project Workflow.docx` sit at the root.
+  `Data Mining Project Workflow.docx` sit at the root, unversioned by design.
 - `Instruction.docx` is the authoritative spec. The Workflow docx contradicts it:
   normalisation, encoding and feature selection belong to **Part 4**, not Part 3.
   `Instruction.docx` also contradicts itself on the student→part mapping — the
   §3.1 table is 1:1, the section headings give Part 2 *and* Part 3 to Student 2.
   Follow the table; the slides and script already assume it.
-- Submission requires the folder to be named `GroupName_DataMining_FinalProject`.
-  The official group name is **"Group 1"**, so the existing folder
-  `Group1_DataMining_FinalProject/` already satisfies the pattern — no rename is
-  needed. The cover lists the five real members and the speaker notes name them.
+- The folder name already satisfies the required
+  `GroupName_DataMining_FinalProject` pattern ("Group 1"). Do not rename it.
 
 ## Commands
 
@@ -25,7 +23,7 @@ cd "Data Mining"
 python Group1_DataMining_FinalProject/src/01_collect_data.py   # Part 2 — skips if raw CSV exists
 python Group1_DataMining_FinalProject/src/02_preprocess.py     # Part 3
 python Group1_DataMining_FinalProject/src/03_eda_transform.py  # Part 4 — 4 representations + chi2
-python Group1_DataMining_FinalProject/src/04_model.py          # Part 5 — slow: 30 tuning fits + 15 CV fits + 3 final
+python Group1_DataMining_FinalProject/src/04_model.py          # Part 5 — slow: 10 configs x 3-fold tuning, 3 models x 5-fold CV, 3 final fits
 python Group1_DataMining_FinalProject/src/05_evaluate.py       # Part 6
 python Group1_DataMining_FinalProject/src/06_visualize.py      # Part 7
 python Group1_DataMining_FinalProject/src/07_report.py         # Parts 1+8 — HTML + PDF + PPTX
@@ -34,14 +32,29 @@ python Group1_DataMining_FinalProject/src/07_report.py         # Parts 1+8 — H
 Order matters. `04` writes `results/part5_holdout.npz`; `05` **and** `06` read it,
 so rerunning them without `04` silently reuses stale predictions — if `part5` and
 `part6` numbers disagree, `part6` is stale. `07` reads every `results/*.json` and
-every `figures/*.png`. Changing the set of representations in `03` requires
+every `figures/*.png`. Changing the representation keys in `03` requires
 rerunning `03` before `07`: the report indexes rows by key
 (`word_default`, `word`, `char`, `union`) and raises `KeyError` otherwise.
 
-There are **no tests, no CI, no lint/typecheck config**. Verification means running
-the script you changed; `07` is the only end-to-end artifact check. A clean clone
-of the public repo has been verified to reproduce identical metrics from `02`,
-`05` and `06`.
+There are **no tests, no CI, no lint/typecheck config**. Verification means
+running the script you changed; `07` is the only end-to-end artifact check.
+`04` is the only slow step (minutes); the rest finish in well under a minute.
+
+## Checking the deck without PowerPoint open
+
+`07` writes the PPTX with python-pptx, so layout bugs are invisible to the code.
+Render single slides and look at them:
+
+```powershell
+$app = New-Object -ComObject PowerPoint.Application
+$pres = $app.Presentations.Open("...\report\Khmer_Sentiment_Slides.pptx", $true, $false, $false)
+$pres.Slides.Item(13).Export("...\S13.PNG", "PNG", 1600, 900)
+$pres.Close(); $app.Quit()
+```
+
+Delete the preview folder afterwards — it is not ignored and would be committed.
+Captions and long titles do **not** wrap unless `word_wrap = True`; they run off
+the 13.333 in canvas silently.
 
 ## Khmer tokenisation — the constraint that silently ruins results
 
@@ -51,8 +64,9 @@ combining vowels and subscripts are not `\w`, so words are cut at the first vowe
 `token_pattern=r"[^\s]+"` (`TOKEN_PATTERN` in `03` and `04`). `03` deliberately
 keeps the default as the `word_default` control — do not "fix" it.
 
-Part 4 result (LinearSVC, 3-fold CV, macro F1): default 0.600, word 0.811, char
-0.807, union 0.818. The union wins; word beats char once the tokenizer is correct.
+Part 4 result (LinearSVC, 3-fold CV on the training split, macro F1): default
+0.600, word 0.811, char 0.807, union 0.818. Those are CV numbers; the honest
+held-out figure is 0.830 macro F1 — do not quote one as the other.
 
 ## Report and slides are only half-automatic
 
@@ -64,14 +78,21 @@ grep the prose for the old claim and edit it.
 - PDF export shells out to headless Chrome (probes `chrome`, the Program Files
   paths, `/usr/bin/google-chrome`, the macOS path). Without Chrome it prints the
   HTML only and the PDF is stale.
+- `add_slide` numbers slides automatically (`len(prs.slides) + 1`); never pass an
+  explicit number. Speaker notes are assigned with
+  `zip(prs.slides, notes)` — if you add a slide and not a note, the mismatch is
+  silent and the trailing slides get no notes. Keep the count equal (17 today).
+- `07` rebuilds only the `slide_*.png` figures; charts made by `05`/`06` are
+  inputs. Figure titles carry no "Part N" prefix — part numbers belong in the
+  report and the script, not on a projected chart.
 - Khmer renders as empty boxes without a Khmer Unicode font ("Khmer OS System" /
   "Khmer UI"), which affects matplotlib via `setup_matplotlib()` and the PDF. A
   log warning about a missing *bold* weight is harmless.
 - Figures are referenced as `../figures/<name>.png`, so the report survives the
   folder rename. Do not switch back to absolute `file://` URIs.
 - Appendix C embeds `report/evidence/part5_screenshot.png` and
-  `part5_console.txt` as the Part 5 execution evidence. Deleting either breaks
-  the appendix.
+  `part5_console.txt`; the deck's backup slide uses the same screenshot. Deleting
+  either breaks the appendix.
 
 ## Environment (verified on this machine)
 
@@ -81,7 +102,7 @@ grep the prose for the old claim and edit it.
 - The Windows console is cp1252 and cannot print Khmer. `common` reconfigures
   stdout to UTF-8 on import; scripts that print Khmer must import `common` first.
 - Figures are saved at 200 dpi (`common.setup_matplotlib`), including the slide
-  chart that `07` rebuilds.
+  charts that `07` rebuilds.
 
 ## Data and git rules
 
@@ -97,8 +118,16 @@ grep the prose for the old claim and edit it.
 - No personal data anywhere: the self-collected YouTube corpus, its labelling
   sheet and the author-handle backup were all deleted. Never reintroduce files
   containing `@handles`.
-- Git: `origin` = `ThearaGithub/DataMining-Khmer-Sentiment` (public), `upstream` is
-  reference-only (never push). Branches: `main` (real project),
+- `fb_collect/` is ignored. It holds the raw scrape (CSVs plus full-page
+  screenshots) and is not reproducible without a browser session. What the
+  deliverables need is already committed: cropped, trimmed comment images in
+  `report/evidence/comments/`, post captures and `logos/`.
+- Those comment crops are **real page captures**, cut from `fb_collect/*.png`
+  with no relabelling; each carries the class the model predicted. Do not invent
+  a comment to fill a missing class, and do not claim a prediction the model did
+  not make.
+- Git: `origin` = `ThearaGithub/DataMining-Khmer-Sentiment` (public), `upstream`
+  is reference-only (never push). Branches: `main` (real project),
   `legacy/khmer-sentiment` (snapshots), `alt/bank-marketing` — a rejected rewrite
   that must **not** be merged into `main`.
 
@@ -110,11 +139,12 @@ grep the prose for the old claim and edit it.
 - The tokenizer bug, missing majority baseline, missing speaker notes and Part 5
   screenshots are all closed. Do not re-report them as defects, and do not
   "restore" the deleted requirement-audit file.
-- Deck is 12 slides plus a backup slide 13 (console screenshot + headline
-  numbers). `PRESENTATION_SCRIPT.md` is the single presentation document: timed
-  spoken script, number sheet, slide ownership, Q&A answers and the dataset
-  approval request.
-- Remaining work is human-only: written dataset approval (the user has chosen
-  not to pursue it), per-member contribution evidence, and one rehearsal. Member
-  names are on the cover and in the speaker notes (four members: Sotheara,
-  Sivcheng, Youpheng, Sela).
+- Deck is **17 slides**: 1–15 spoken, 16 References (left up during questions),
+  17 backup (console screenshot + headline numbers). `PRESENTATION_SCRIPT.md` is
+  the single presentation document — timed script (9:55 total, 140 wpm basis),
+  number sheet, slide ownership, Q&A answers — and its slide numbers are parsed
+  by `· h:mm` headings, so keep that format when editing.
+- Slide 14's thread genuinely produced 0 positive predictions out of 17; the
+  caption says so. Do not relabel a comment to manufacture balance.
+- Remaining work is human-only: written dataset approval (the user has chosen not
+  to pursue it), per-member contribution evidence, and one rehearsal.

@@ -43,7 +43,7 @@ python src/07_report.py          # Parts 1 & 8 - PDF report + PowerPoint slides
 
 Python 3.11+ (tested on 3.14). Everything is seeded with `random_state=42`; rerunning the
 scripts reproduces the reported numbers. `04_model.py` is the slow step (hyper-parameter
-tuning plus 10 cross-validation runs over ~19k documents) and needs several minutes; the
+tuning (10 configurations, 3-fold) plus 5-fold cross-validation of 3 models over ~19k documents) and needs several minutes; the
 other scripts finish in well under a minute each.
 
 `src/07_report.py` prints the report to PDF with headless Chrome. If Chrome is not found,
@@ -78,7 +78,7 @@ report/         final PDF report, HTML source, PowerPoint slides
 ## Deliverables produced
 
 - `report/Khmer_Sentiment_Final_Report.pdf` — full report, Parts 1–8 + references + appendices
-- `report/Khmer_Sentiment_Slides.pptx` — 12-slide presentation
+- `report/Khmer_Sentiment_Slides.pptx` — 17-slide presentation (script in `PRESENTATION_SCRIPT.md`)
 - `data/raw/khmer_social_comments_raw.csv` — original dataset
 - `data/cleaned/khmer_social_comments_cleaned.csv` — cleaned dataset
 - `src/*.py` — source code (also the "experimental results" folder `results/`)
