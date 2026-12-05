@@ -151,7 +151,7 @@ def main() -> None:
     axes[1].set_title("Comment length (clipped at 600 characters)")
     axes[1].set_xlabel("Characters per comment")
     axes[1].set_ylabel("Frequency")
-    fig.suptitle("Part 2 - Initial exploratory data analysis", fontweight="bold")
+    fig.suptitle("Raw dataset at a glance", fontweight="bold")
     fig.tight_layout()
     out = FIGURES / "part2_initial_eda.png"
     fig.savefig(out)

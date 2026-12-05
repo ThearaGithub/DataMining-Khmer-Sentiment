@@ -1130,14 +1130,59 @@ def slide_collected_sale_post() -> None:
     plt.close(fig)
 
 
+def slide_pipeline() -> None:
+    """One row of boxes: raw data to explainability, with the number that matters."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import FancyBboxPatch
+
+    setup = __import__("common").setup_matplotlib
+    setup()
+    stages = [
+        ("Raw data", "25,668 comments\npublic dataset"),
+        ("Clean", "18,704 unique\nduplicates cut"),
+        ("Represent", "TF-IDF\n61,524 features"),
+        ("Train", "3 classifiers\n3-fold CV"),
+        ("Test", "3,741 held out\nscored once"),
+        ("Explain", "weights, errors\nmargins"),
+    ]
+    fig, ax = plt.subplots(figsize=(13.0, 3.35))
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 26)
+    ax.axis("off")
+    w, h, gap = 13.4, 17.5, 3.32
+    x = (100 - (len(stages) * w + (len(stages) - 1) * gap)) / 2
+    for i, (name, detail) in enumerate(stages):
+        fill = "#EAF4F2" if i % 2 == 0 else "#DCEFEA"
+        ax.add_patch(FancyBboxPatch((x, 5), w, h, boxstyle="round,pad=0.45,rounding_size=1.8",
+                                    facecolor=fill, edgecolor="#2A9D8F", linewidth=1.4))
+        ax.text(x + w / 2, 5 + h * 0.68, name, ha="center", va="center",
+                fontsize=14.5, fontweight="bold", color="#1D3557")
+        ax.text(x + w / 2, 5 + h * 0.29, detail, ha="center", va="center",
+                fontsize=9.6, color="#33415C", linespacing=1.4)
+        if i < len(stages) - 1:
+            ax.annotate("", xy=(x + w + gap - 0.3, 5 + h / 2), xytext=(x + w + 0.5, 5 + h / 2),
+                        arrowprops=dict(arrowstyle="-|>", lw=1.6, color="#5C6B7A"))
+        x += w + gap
+    fig.tight_layout()
+    fig.savefig(FIGURES / "slide_pipeline.png", dpi=200)
+    plt.close(fig)
+
+
 def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     repr_f1 = {r["representation"]: r["f1_macro_mean"] for r in p4["representation_comparison"]}
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
     blank = prs.slide_layouts[6]
     slide_top_words()
+    slide_pipeline()
 
     def add_slide(title, bullets=None, with_image=False, number=None):
+        # Auto-number: the page number is always the slide's position, so slides
+        # can be inserted without renumbering every call below.
+        number = len(prs.slides) + 1
         slide = prs.slides.add_slide(blank)
         bar = slide.shapes.add_shape(1, Inches(0), Inches(0), prs.slide_width, Inches(0.12))
         bar.fill.solid()
@@ -1162,13 +1207,12 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
                 para.text = "•  " + item
                 para.font.size = Pt(size)
                 para.space_after = Pt(gap)
-        if number is not None:
-            num = slide.shapes.add_textbox(Inches(12.35), Inches(6.98), Inches(0.8), Inches(0.35))
-            np_ = num.text_frame.paragraphs[0]
-            np_.text = str(number)
-            np_.alignment = PP_ALIGN.RIGHT
-            np_.font.size = Pt(11)
-            np_.font.color.rgb = RGBColor(0x8A, 0x94, 0xA6)
+        num = slide.shapes.add_textbox(Inches(12.35), Inches(6.98), Inches(0.8), Inches(0.35))
+        np_ = num.text_frame.paragraphs[0]
+        np_.text = str(number)
+        np_.alignment = PP_ALIGN.RIGHT
+        np_.font.size = Pt(11)
+        np_.font.color.rgb = RGBColor(0x8A, 0x94, 0xA6)
         return slide
 
     def add_image(slide, name, top=3.5, max_h=3.55, max_w=11.9):
@@ -1237,14 +1281,14 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "Reading thousands of comments manually is impossible; Khmer is low-resource",
         "Goal: automatically classify each comment as negative / neutral / positive",
         "Must be measurable, comparable and explainable - not a black box",
-    ], number=2)
+    ])
 
     # 3 research questions
     add_slide("Research questions", [
         "RQ1 - How accurately can classical classifiers separate the three sentiments?",
         "RQ2 - Which text representation and algorithm perform best, and why?",
         "RQ3 - Which words and error patterns characterise each class?",
-    ], number=3)
+    ])
 
     # 4 dataset
     slide = add_slide("Dataset", [
@@ -1252,17 +1296,66 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "Three classes: negative / neutral / positive",
         f"Raw file is artificially balanced; {p2['n_duplicate_texts']:,} duplicate texts",
         f"After cleaning: {p3['clean_rows']:,} unique comments",
-    ], with_image=True, number=4)
+    ], with_image=True)
     add_image(slide, "part2_initial_eda.png")
 
-    # 5 pipeline
-    add_slide("Method - the pipeline", [
-        "Part 3: Unicode normalisation, URL/HTML removal, de-duplication, outlier cut-offs",
-        "Part 4: TF-IDF word vs. character n-grams, EDA, log-odds word analysis",
-        "Part 5: Naive Bayes, Linear SVM, Logistic Regression (tuned, 3-fold CV)",
-        "Part 6: held-out 20% test set, macro metrics, McNemar tests",
-        "Part 7: feature weights, error analysis, per-language accuracy",
-    ], number=5)
+    # 5 what a single comment looks like
+    slide = add_slide("What one comment looks like", [])
+    examples = [
+        ("positive", "បុកក្តាមឆ្ងាញ់ណាស់", "the crab salad is very delicious"),
+        ("negative", "អត់ល្អដល់សុខភាពទេ", "it is not good for your health"),
+        ("neutral", "ប្តូរជាថោកមកសមរម្យល្មមវិញបានអត់",
+         "can you change it to a cheaper, fair price?"),
+    ]
+    y = 1.95
+    for label, khmer, gloss in examples:
+        card = slide.shapes.add_shape(1, Inches(0.85), Inches(y), Inches(11.65), Inches(1.3))
+        card.shadow.inherit = False
+        card.fill.solid()
+        card.fill.fore_color.rgb = RGBColor(0xF5, 0xF8, 0xF7)
+        card.line.color.rgb = RGBColor(0xE2, 0xE9, 0xE7)
+        accent = slide.shapes.add_shape(1, Inches(0.85), Inches(y), Inches(0.13), Inches(1.3))
+        accent.shadow.inherit = False
+        accent.fill.solid()
+        accent.fill.fore_color.rgb = RGBColor.from_string(PALETTE[label].lstrip("#"))
+        accent.line.fill.background()
+        box = slide.shapes.add_textbox(Inches(1.2), Inches(y + 0.13), Inches(9.0), Inches(1.0))
+        tf = box.text_frame
+        tf.word_wrap = True
+        p = tf.paragraphs[0]
+        p.text = khmer
+        p.font.size, p.font.color.rgb = Pt(21), NAVY
+        gp = tf.add_paragraph()
+        gp.text = gloss
+        gp.font.size, gp.font.italic = Pt(14), True
+        gp.font.color.rgb = RGBColor(0x5C, 0x6B, 0x7A)
+        tag = slide.shapes.add_textbox(Inches(10.4), Inches(y + 0.42), Inches(2.0), Inches(0.5))
+        tp = tag.text_frame.paragraphs[0]
+        tp.text = label
+        tp.alignment = PP_ALIGN.RIGHT
+        tp.font.size, tp.font.bold = Pt(15), True
+        tp.font.color.rgb = RGBColor.from_string(PALETTE[label].lstrip("#"))
+        y += 1.6
+    note = slide.shapes.add_textbox(Inches(0.9), Inches(6.45), Inches(11.6), Inches(0.8))
+    tf_note = note.text_frame
+    tf_note.word_wrap = True
+    nt = tf_note.paragraphs[0]
+    nt.text = "Spaces mark Khmer word boundaries, as our cleaner stores them - the model sees tokens, not raw script."
+    nt.font.size, nt.font.italic = Pt(12), True
+    nt.font.color.rgb = RGBColor(0x6B, 0x7A, 0x89)
+    cols = tf_note.add_paragraph()
+    cols.text = ("Cleaned file, 9 columns: id, text, label, language, length, tokens, "
+                 "exclamation and question counts, source.")
+    cols.font.size, cols.font.italic = Pt(12), True
+    cols.font.color.rgb = RGBColor(0x6B, 0x7A, 0x89)
+
+    # 6 pipeline
+    slide = add_slide("Method - the pipeline", [
+        "TF-IDF and balancing fitted on the training split only - no leakage",
+        "3-fold cross-validation on train; the 20% test set is scored once",
+        "Same features for all three models, so the comparison is like-for-like",
+    ], with_image=True)
+    add_image(slide, "slide_pipeline.png", top=2.95, max_h=3.2)
 
     # 6 preprocessing
     slide = add_slide("Cleaning changed the data - and the class balance", [
@@ -1270,7 +1363,7 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         f"{p3['duplicates_removed']:,} duplicate texts and {p3['conflicting_texts_removed']} label conflicts",
         "Raw 1:1:1 balance was produced by duplication",
         f"True balance: {p3['class_counts_after']['positive']:,} / {p3['class_counts_after']['neutral']:,} / {p3['class_counts_after']['negative']:,}",
-    ], with_image=True, number=6)
+    ], with_image=True)
     add_image(slide, "part3_before_after.png")
 
     # 7 key transformation finding
@@ -1279,7 +1372,7 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         f"Fixing it lifts word features from {repr_f1['word_default']:.3f} to {repr_f1['word']:.3f} macro F1",
         f"Word + character union is best at {repr_f1['union']:.3f}",
         "That gap is larger than any difference between the three classifiers",
-    ], with_image=True, number=7)
+    ], with_image=True)
     add_image(slide, "part4_representation_comparison.png")
 
     # 8 models
@@ -1288,24 +1381,23 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "Linear SVM - max-margin, balanced class weights",
         "Logistic Regression - softmax, calibrated probabilities",
         f"Same features: {p5['features']['n_features']:,} word + character TF-IDF values",
-    ], with_image=True, number=8)
+    ], with_image=True)
     add_image(slide, "part6_model_comparison.png")
 
-    # 9 results
-    add_slide("Results on the held-out test set", [
-        f"Leading model by macro F1: {p6['best_model']} - accuracy {best_row['accuracy']:.1%}, macro F1 {best_row['f1_macro']:.3f}",
-        f"ROC-AUC {best_row['roc_auc_ovr']:.3f}, Cohen's kappa {best_row['cohens_kappa']:.3f}",
-        f"Naive Bayes is significantly worse (McNemar p < 0.001)",
-        f"SVM vs Logistic Regression: statistically tied (p = {next(r['p_value'] for r in p6['mcnemar'] if {r['model_a'], r['model_b']} == {'Linear SVM','Logistic Regression'}):.2f})",
-        f"Neutral is over-predicted; positive is the easiest class",
-    ], number=9)
+    # 10 results
+    slide = add_slide("Results on the held-out test set", [
+        f"{p6['best_model']}: {best_row['accuracy']:.1%} accuracy, {best_row['f1_macro']:.3f} macro F1 (baseline 45.1%)",
+        f"ROC-AUC {best_row['roc_auc_ovr']:.3f}, kappa {best_row['cohens_kappa']:.3f} - SVM and Logistic Regression are tied",
+        "Neutral is the weak class: high recall, lower precision",
+    ], with_image=True)
+    add_image(slide, "part6_per_class_f1.png", top=3.35, max_h=3.7, max_w=10.0)
 
     # 10 confusion
     slide = add_slide("Where the model is confused", [
         "Positive is detected best (F1 ~0.84)",
         "Neutral has high recall but lower precision - it absorbs ambiguous comments",
         "Errors concentrate at small decision margins",
-    ], with_image=True, number=10)
+    ], with_image=True)
     add_image(slide, "part6_confusion_matrices.png", top=3.45, max_h=3.6)
 
     # 11 knowledge
@@ -1313,7 +1405,7 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "Negative: blunt pronouns and direct criticism (ខក, អញ, មិន, ដៀល)",
         "Positive: evaluation words (ល្អ, ស្អាត, ឆ្ងាញ់)",
         "Neutral: short factual statements with place vocabulary",
-    ], with_image=True, number=11)
+    ], with_image=True)
     add_image(slide, "slide_top_words.png", top=3.4, max_h=3.75)
 
     # 12-13 the model applied to comments collected after training.
@@ -1322,9 +1414,9 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     slide_collected_demo()
     slide_collected_sale_post()
 
-    def demo_slide(title, bullets, number, post_name, chart_name, chart_w=6.3):
+    def demo_slide(title, bullets, post_name, chart_name, chart_w=6.3):
         """Post screenshot on the left, margin chart on the right."""
-        s = add_slide(title, bullets, with_image=True, number=number)
+        s = add_slide(title, bullets, with_image=True)
         post = REPORT / "evidence" / post_name
         if not post.exists():
             return s
@@ -1345,13 +1437,13 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "64 comments collected live after training (sticker-only comments skipped)",
         "Predicted 51 neutral, 12 positive, 1 negative - only 7 of 64 below a 0.5 margin",
         "Short praise ('beautiful') is decided confidently; real questions stay near the threshold",
-    ], 12, "collected_post_18fG4.png", "slide_collected_margins_sale.png", chart_w=7.0)
+    ], "collected_post_18fG4.png", "slide_collected_margins_sale.png", chart_w=7.0)
 
     demo_slide("Live check - 17 comments from a small thread", [
         "17 comments from a public Khmer post, collected after training",
         "Predicted 13 neutral, 4 negative, 0 positive - 14 of 17 below a 0.5 margin",
         "No ground truth: a deployment demo, and exactly the pile a human would review",
-    ], 13, "collected_post_full.png", "slide_collected_margins.png", chart_w=6.3)
+    ], "collected_post_full.png", "slide_collected_margins.png", chart_w=6.3)
 
     # 14 conclusion
     add_slide("Conclusion", [
@@ -1360,7 +1452,7 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "Useful for triage: route low-margin comments to humans",
         "Limits: label noise, one domain, no metadata, no transformer baseline",
         "Next: verified annotations, XLM-R baseline, aspect-based sentiment, dashboard",
-    ], number=14)
+    ])
 
     # 15 backup - only shown if asked to prove the pipeline really ran
     slide = add_slide("Backup - the pipeline really ran", [
@@ -1368,7 +1460,7 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         f"Majority-class baseline: {p6['baseline']['accuracy']:.1%}",
         "SVM vs Logistic Regression: McNemar p = 0.648 (statistical tie)",
         "Screen capture of src/04_model.py, full transcript in Appendix C of the report",
-    ], with_image=True, number=15)
+    ], with_image=True)
     shot = REPORT / "evidence" / "part5_screenshot.png"
     if shot.exists():
         with Image.open(shot) as im:
@@ -1392,7 +1484,10 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "representation as much as about the algorithm.",
         "Presenter: Sotheara (Part 2). State plainly that the raw file has only two columns; "
         "this limits attribute analysis and is listed as a limitation, not hidden.",
-        "Presenter: Sivcheng (Part 3) and Youpheng (Part 4). Walk the pipeline left to "
+        "Presenter: Sivcheng. Three real comments from the cleaned file, one per class, "
+        "with translations for the audience. Point out that the label is a human judgement "
+        "and that the spaces are Khmer word boundaries added by our cleaner, not typos.",
+        "Presenter: Sivcheng (Part 3) and Youpheng (Part 4). Walk the pipeline diagram left "
         "right. Emphasise that TF-IDF is fitted on the training split only, to avoid leakage.",
         "Presenter: Sivcheng. Explain duplicate and label-conflict removal, and why the true "
         "class balance is 45/38/17 rather than the artificial 1:1:1 in the raw file.",

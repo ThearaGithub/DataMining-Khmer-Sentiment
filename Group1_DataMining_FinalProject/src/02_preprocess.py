@@ -217,7 +217,7 @@ def main() -> None:
     for i, v in enumerate(removed.values):
         axes[2].text(i, v + max(removed.values) * 0.02, f"{int(v):,}", ha="center", fontsize=9)
 
-    fig.suptitle("Part 3 - Dataset before and after preprocessing", fontweight="bold")
+    fig.suptitle("Dataset before and after cleaning", fontweight="bold")
     fig.tight_layout()
     out = FIGURES / "part3_before_after.png"
     fig.savefig(out)
