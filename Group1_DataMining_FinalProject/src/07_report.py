@@ -1248,32 +1248,40 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     mt.paragraphs[0].font.size = Pt(16)
     mt.paragraphs[0].font.color.rgb = RGBColor(0xDC, 0xEE, 0xEA)
 
-    # Institutional logos on a white strip: the DSE mark is white on dark red and
-    # the FE mark is dark blue, so neither reads directly on the navy background.
-    strip = slide.shapes.add_shape(1, Inches(0), Inches(6.32), prs.slide_width, Inches(1.18))
+    # Institutional strip across the top: the DSE mark is white on dark red and
+    # the FE mark is dark blue, so both need a light background to read.
+    strip = slide.shapes.add_shape(1, Inches(0), Inches(0), prs.slide_width, Inches(1.02))
     strip.fill.solid()
     strip.fill.fore_color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
     strip.line.fill.background()
-    logos = [("rupp.png", 0.78), ("fe.png", 0.66), ("dse.png", 0.72)]
-    gap = 1.0
-    widths = []
+    logos = [("rupp.png", 0.66), ("fe.png", 0.56), ("dse.png", 0.61)]
+    gap = 0.9
+    rows = []
     for name, h in logos:
         path = REPORT / "evidence" / "logos" / name
         if not path.exists():
-            widths.append(None)
+            rows.append(None)
             continue
         with Image.open(path) as im:
             w_px, h_px = im.size
-        widths.append((path, h * w_px / h_px, h))
-    total = sum(w for row in widths if row for w in (row[1],)) + gap * (len(logos) - 1)
+        rows.append((path, h * w_px / h_px, h))
+    total = sum(r[1] for r in rows if r) + gap * (len(logos) - 1)
     x = (13.333 - total) / 2
-    for row in widths:
+    for row in rows:
         if not row:
             continue
         path, w, h = row
-        slide.shapes.add_picture(str(path), Inches(x), Inches(6.32 + (1.18 - h) / 2),
+        slide.shapes.add_picture(str(path), Inches(x), Inches((1.02 - h) / 2),
                                  width=Inches(w), height=Inches(h))
         x += w + gap
+
+    # Which institutions the three marks stand for.
+    names = slide.shapes.add_textbox(Inches(0.7), Inches(5.02), Inches(11.9), Inches(0.4))
+    nm = names.text_frame.paragraphs[0]
+    nm.text = ("Royal University of Phnom Penh   ·   Faculty of Engineering   ·   "
+               "Data Science and Engineering")
+    nm.font.size = Pt(13)
+    nm.font.color.rgb = RGBColor(0x9E, 0xC5, 0xBE)
 
     # 2 problem
     add_slide("The problem", [
@@ -1312,7 +1320,7 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         card = slide.shapes.add_shape(1, Inches(0.85), Inches(y), Inches(11.65), Inches(1.3))
         card.shadow.inherit = False
         card.fill.solid()
-        card.fill.fore_color.rgb = RGBColor(0xF5, 0xF8, 0xF7)
+        card.fill.fore_color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
         card.line.color.rgb = RGBColor(0xE2, 0xE9, 0xE7)
         accent = slide.shapes.add_shape(1, Inches(0.85), Inches(y), Inches(0.13), Inches(1.3))
         accent.shadow.inherit = False
@@ -1414,36 +1422,67 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     slide_collected_demo()
     slide_collected_sale_post()
 
-    def demo_slide(title, bullets, post_name, chart_name, chart_w=6.3):
-        """Post screenshot on the left, margin chart on the right."""
-        s = add_slide(title, bullets, with_image=True)
+    def demo_slide(title, caption, post_name, chart_name, comments, chart_w=5.75):
+        """Post on the left, three real comments in the middle, margins on the right."""
+        s = add_slide(title, [])
+        cap = s.shapes.add_textbox(Inches(0.62), Inches(1.3), Inches(12.2), Inches(0.6))
+        cp = cap.text_frame.paragraphs[0]
+        cp.text = caption
+        cp.font.size, cp.font.color.rgb = Pt(16), RGBColor(0x5C, 0x6B, 0x7A)
         post = REPORT / "evidence" / post_name
         if not post.exists():
             return s
         with Image.open(post) as im:
             w_px, h_px = im.size
-        ph = 3.35
+        ph = 4.5
         pw = ph * w_px / h_px
-        gap = 0.5
-        ch = chart_w * 3.25 / 6.3
-        left = (13.333 - (pw + gap + chart_w)) / 2
-        s.shapes.add_picture(str(post), Inches(left), Inches(3.55),
+        s.shapes.add_picture(str(post), Inches(0.4), Inches(2.15),
                              width=Inches(pw), height=Inches(ph))
-        s.shapes.add_picture(str(FIGURES / chart_name), Inches(left + pw + gap),
-                             Inches(3.62), width=Inches(chart_w), height=Inches(ch))
+        cx = 0.4 + pw + 0.18          # comments start right of the post capture
+        img_max = 7.25 - cx - 0.2
+        y = 2.15
+        for cname, label in comments:
+            cpath = REPORT / "evidence" / "comments" / f"{cname}.png"
+            if not cpath.exists():
+                continue
+            with Image.open(cpath) as im:
+                cw_px, ch_px = im.size
+            # Fit inside the card without distortion: the crops have very
+            # different aspect ratios (a one-word reply next to a long sentence).
+            img_w, img_h = min(3.55, img_max), min(3.55, img_max) * ch_px / cw_px
+            if img_h > 0.95:
+                img_h, img_w = 0.95, 0.95 * cw_px / ch_px
+            card_h = max(img_h + 0.46, 0.95)
+            tag = s.shapes.add_textbox(Inches(cx), Inches(y + 0.06), Inches(3.7), Inches(0.3))
+            tp = tag.text_frame.paragraphs[0]
+            tp.text = f"predicted {label}"
+            tp.font.size, tp.font.bold = Pt(10.5), True
+            tp.font.color.rgb = RGBColor.from_string(PALETTE[label].lstrip("#"))
+            s.shapes.add_picture(str(cpath), Inches(cx), Inches(y + 0.34),
+                                 width=Inches(img_w), height=Inches(img_h))
+            y += card_h + 0.2
+        ch = chart_w * 3.25 / 6.3
+        s.shapes.add_picture(str(FIGURES / chart_name), Inches(7.4), Inches(2.85),
+                             width=Inches(chart_w), height=Inches(ch))
         return s
 
-    demo_slide("Live check - 64 comments from a sale post", [
-        "64 comments collected live after training (sticker-only comments skipped)",
-        "Predicted 51 neutral, 12 positive, 1 negative - only 7 of 64 below a 0.5 margin",
-        "Short praise ('beautiful') is decided confidently; real questions stay near the threshold",
-    ], "collected_post_18fG4.png", "slide_collected_margins_sale.png", chart_w=7.0)
+    demo_slide(
+        "Live check - 64 comments from a sale post",
+        "64 comments collected live after training; predicted 51 neutral, 12 positive, "
+        "1 negative - only 7 sit below a 0.5 margin",
+        "collected_post_18fG4.png", "slide_collected_margins_sale.png",
+        [("sale_positive", "positive"), ("sale_neutral", "neutral"),
+         ("sale_negative", "negative")],
+    )
 
-    demo_slide("Live check - 17 comments from a small thread", [
-        "17 comments from a public Khmer post, collected after training",
-        "Predicted 13 neutral, 4 negative, 0 positive - 14 of 17 below a 0.5 margin",
-        "No ground truth: a deployment demo, and exactly the pile a human would review",
-    ], "collected_post_full.png", "slide_collected_margins.png", chart_w=6.3)
+    demo_slide(
+        "Live check - 17 comments from a small thread",
+        "17 comments from a public Khmer post; predicted 13 neutral, 4 negative, "
+        "0 positive - 14 of 17 sit below a 0.5 margin",
+        "collected_post_full.png", "slide_collected_margins.png",
+        [("thread_neutral", "neutral"), ("thread_a", "neutral"),
+         ("thread_b", "neutral")],
+    )
 
     # 14 conclusion
     add_slide("Conclusion", [
@@ -1506,9 +1545,10 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "the Part 4 log-odds analysis; the two independent methods agree.",
         "Presenter: Sela. Live check, spoken part of the talk. 64 comments pulled from a "
         "96-comment furniture post after training, with the hidden comments and replies "
-        "expanded in the browser. There are no labels, so this is deployment, not accuracy: "
-        "short praise is recognised confidently, and the low-margin comments are all price "
-        "questions, which is exactly the human-review queue from Part 6.",
+        "expanded in the browser. Point at the three real comments on screen: praise is "
+        "predicted confident and positive, a branch question stays neutral. There are no "
+        "labels, so this is deployment, not accuracy; the low-margin comments are all "
+        "price questions, which is exactly the human-review queue from Part 6.",
         "Presenter: Sela. The same model on a smaller 17-comment thread, where most margins "
         "sit below 0.5. Contrast the two threads in one sentence: the model is decisive on "
         "repeated short praise and unsure on questions, whatever the thread size.",
