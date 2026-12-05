@@ -1036,6 +1036,47 @@ def slide_top_words() -> None:
     plt.close(fig)
 
 
+def slide_collected_demo() -> None:
+    """Margins for the 17 comments collected after training.
+
+    The collected texts stay out of the repo (personal data), so the numbers are
+    frozen here as a snapshot of that run rather than recomputed at build time.
+    """
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    setup = __import__("common").setup_matplotlib
+    setup()
+    rows = [
+        ("neutral", 0.00), ("neutral", 0.02), ("negative", 0.03), ("neutral", 0.07),
+        ("neutral", 0.09), ("negative", 0.09), ("neutral", 0.12), ("neutral", 0.13),
+        ("neutral", 0.23), ("negative", 0.24), ("neutral", 0.26), ("neutral", 0.27),
+        ("neutral", 0.28), ("negative", 0.34), ("neutral", 0.86), ("neutral", 0.93),
+        ("neutral", 1.24),
+    ]
+    labels = [r[0] for r in rows]
+    margins = [r[1] for r in rows]
+    fig, ax = plt.subplots(figsize=(7.2, 3.6))
+    ax.barh(range(len(rows)), margins, color=[PALETTE[l] for l in labels], height=0.75)
+    ax.axvline(0.5, color="#333333", linestyle="--", linewidth=1.2)
+    ax.text(0.52, len(rows) - 0.4, "review threshold", fontsize=10, color="#333333")
+    ax.set_yticks([])
+    ax.set_xlim(0, 1.35)
+    ax.set_xlabel("decision margin (top class minus runner-up)", fontsize=10)
+    ax.set_title("17 collected comments, sorted by margin", fontsize=14)
+    ax.tick_params(axis="x", labelsize=9)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=PALETTE[l]) for l in ("neutral", "negative")]
+    ax.legend(handles, ["predicted neutral", "predicted negative"], loc="lower right",
+              fontsize=9, frameon=False)
+    fig.tight_layout()
+    fig.savefig(FIGURES / "slide_collected_margins.png", dpi=200)
+    plt.close(fig)
+
+
 def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     repr_f1 = {r["representation"]: r["f1_macro_mean"] for r in p4["representation_comparison"]}
     prs = Presentation()
@@ -1224,13 +1265,24 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     # 14 backup - the model applied to comments collected after training.
     # Numbers are fixed snapshots of that run; the collected CSV lives outside the
     # repo (personal data) and is not read at build time.
-    add_slide("Backup - applied to a thread collected today", [
-        "17 comments from a public Khmer Facebook thread, collected after training",
-        "Predicted: 13 neutral, 4 negative, 0 positive",
-        "14 of 17 sit below a 0.5 decision margin (median 0.23, in-domain median 1.5)",
-        "No ground truth for these comments - a deployment demo, not an accuracy claim",
-        "Every low-margin comment is exactly what a human reviewer would receive",
-    ], number=14)
+    slide_collected_demo()
+    slide = add_slide("Backup - the model applied to a new thread", [
+        "17 comments from a public Khmer post, collected after training",
+        "Predicted 13 neutral, 4 negative, 0 positive - 14 of 17 below a 0.5 margin",
+        "No ground truth: a deployment demo, and exactly the pile a human would review",
+    ], with_image=True, number=14)
+    photos = REPORT / "evidence" / "collected_post_photos.png"
+    if photos.exists():
+        with Image.open(photos) as im:
+            w_px, h_px = im.size
+        ph = 3.35
+        pw = ph * w_px / h_px
+        slide.shapes.add_picture(str(photos), Inches(2.0), Inches(3.55),
+                                 width=Inches(pw), height=Inches(ph))
+        chart = FIGURES / "slide_collected_margins.png"
+        cw, ch = 6.45, 3.3
+        slide.shapes.add_picture(str(chart), Inches(2.0 + pw + 0.4), Inches(3.55),
+                                 width=Inches(cw), height=Inches(ch))
 
     # Speaker notes: one per slide, with the student responsible for presenting it.
     # Instruction §10 grades the oral defence, and every member must be able to
