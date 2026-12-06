@@ -3,3 +3,4 @@ __pycache__/
 .ipynb_checkpoints/
 report/_*.png
 report/_slides_preview.pdf
+results/demo_*.csv

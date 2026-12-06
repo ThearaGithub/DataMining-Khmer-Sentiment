@@ -46,6 +46,10 @@ scripts reproduces the reported numbers. `04_model.py` is the slow step (hyper-p
 tuning (10 configurations, 3-fold) plus 5-fold cross-validation of 3 models over ~19k documents) and needs several minutes; the
 other scripts finish in well under a minute each.
 
+For the live demo, `python src/demo_score.py <comments.csv|.txt>` scores one comment thread
+with the saved model and prints its label mix - run it before choosing a thread for a slide,
+so the demo is not five neutrals in a row. It writes `results/demo_<name>.csv` (git-ignored).
+
 `src/07_report.py` prints the report to PDF with headless Chrome. If Chrome is not found,
 open `report/Khmer_Sentiment_Final_Report.html` in a browser and use *Print → Save as PDF*.
 Figures use the "Khmer OS System" font so Khmer labels render correctly; on a machine
