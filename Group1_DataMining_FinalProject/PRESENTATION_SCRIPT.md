@@ -1,6 +1,6 @@
 # Presentation Script
 
-Companion to `report/Khmer_Sentiment_Slides.pptx` (18 slides: 16 spoken, 17 is References left up while questions are taken, 18 is the console proof shown only if asked).
+Companion to `report/Khmer_Sentiment_Slides.pptx` (19 slides: 17 spoken, 18 is References left up while questions are taken, 19 is the console proof shown only if asked).
 Say it in your own words where you can. The figures are the part to keep exact; every one below is checked against `results/*.json`.
 
 Target: **10 minutes speaking + 5 minutes questions.** Word counts assume about 140 words per minute.
@@ -137,7 +137,7 @@ Before the conclusion, here is the model on comments it has never seen.
 
 We opened a public furniture post with 96 comments in a browser, expanded the hidden comments and replies, and collected 64 comments that contain text.
 
-The model predicted 51 neutral, 12 positive and one negative. Only seven of the 64 sit below a 0.5 margin.
+Before scoring, we add Khmer word boundaries with `khmer-nltk`, the same segmented format the model was trained on. The model predicted 48 neutral, 12 positive and 4 negative. Eight of the 64 sit below a 0.5 margin.
 
 Read the chart, not the bars one by one. The low-margin comments at the bottom are all questions — can you lower the price, do you have instalments. The confident ones are short praise: beautiful, I will take one.
 
@@ -147,19 +147,27 @@ These comments have no labels, so this is not accuracy. It is the model working 
 
 A second, smaller thread: 17 comments.
 
-Here the pattern reverses — 14 of the 17 are below the threshold. But the reason is the same. Short praise is decided confidently; questions and bargaining are not.
+The model predicted 8 neutral, 6 negative and 3 positive. Nine of the 17 sit below the 0.5 margin. Point at the red comment: the model calls friendly banter negative, which is a misread. The three positives are also low-margin banter.
 
-Two threads, different sizes, one behaviour. That is what we would hand to a human reviewer.
+Two threads, different sizes, one behaviour: low-margin comments go to a human reviewer.
 
-## Slide 15 — Live check, all 3 moods · Sela · 0:25
+## Slide 15 — Live check, negative majority · Sela · 0:25
 
 One more thread, a public police news post, to check that the model can find all three moods in one place.
 
-We loaded 33 comments from the 335-comment post. The model predicted 21 neutral, 10 negative and 2 positive — all three classes in one thread. Twenty-two of the 33 sit below the 0.5 margin.
+We loaded 33 comments from the 335-comment post. After Khmer word segmentation, the model predicted 23 negative, 8 neutral and 2 positive — a negative majority with all three classes in one thread. Nine of the 33 sit below the 0.5 margin.
 
-The point is the same as before. The confident negative and neutral comments are clear. The two positives are low-margin, so they still go to a human reviewer, not straight to an automatic decision.
+Point at the two negative crops and the positive crop. The second positive sits at zero margin, so it still goes to a human reviewer, not straight to an automatic decision.
 
-## Slide 16 — Conclusion · Sotheara · 0:45
+## Slide 16 — Live check, negative majority · Sela · 0:25
+
+One more thread, a public VOD Khmer video post with 1.1K comments. We collected 592 public comments and segmented the Khmer words before scoring.
+
+The model predicted 401 negative, 127 neutral and 64 positive — a clear negative majority. The negative median margin is 1.44, and 157 of the 592 sit below the 0.5 review margin.
+
+Point at the three real comments: an insult, a factual statement with a party name, and a message about peace. This is the deployment result: the model finds a negative majority when the thread is negative, and still routes low-margin comments to a human.
+
+## Slide 17 — Conclusion · Sotheara · 0:45
 
 To close.
 
@@ -173,7 +181,7 @@ We are explicit about four limits. The labels are noisy and unaudited. The data 
 
 Thank you. We are happy to take questions on any part, and any member can answer.
 
-## Slide 17 — References · Sotheara · 0:00
+## Slide 18 — References · Sotheara · 0:00
 
 Leave this up as the closing slide. It is not spoken: it is there so anyone can see where every number and method came from - the dataset card, scikit-learn, pandas, McNemar's test and the two standard textbooks for TF-IDF, Naive Bayes and evaluation metrics. The full list, plus the reproducibility appendix, is in the report.
 
@@ -181,7 +189,7 @@ Leave this up as the closing slide. It is not spoken: it is there so anyone can 
 
 ## If you are running long
 
-Cut, in this order: Slide 14 (the 17-comment thread; say one sentence over Slide 13 instead), Slide 15 (the police post; keep one line over Slide 13 that the same model finds all three moods in one new thread), the examples on Slide 5, the last two bullets on Slide 9, the per-language detail on Slide 11, and the log-odds cross-check on Slide 12. Never cut the baseline on Slide 10, the tokenizer finding on Slide 8, or Slide 13 — a live result on new data is the most convincing thing in the talk.
+Cut, in this order: Slide 14 (the 17-comment thread), Slide 15 (the police post), the examples on Slide 5, the last two bullets on Slide 9, the per-language detail on Slide 11, and the log-odds cross-check on Slide 12. Never cut the baseline on Slide 10, the tokenizer finding on Slide 8, Slide 13, or Slide 16 — the live results on new data are the most convincing thing in the talk, and Slide 16 shows the negative majority.
 
 ## If you are running short
 
@@ -218,10 +226,10 @@ All three models: Naive Bayes 0.7602 / 0.7489, Linear SVM 0.8348 / 0.8297, Logis
 | 8 (tokenizer finding) | Youpheng |
 | 9-11 (algorithms, results, errors) | Sela |
 | 12 (what the model learned) | Youpheng |
-| 13-15 (live check on new comments) | Sela |
-| 16 (conclusion) | Sotheara closes |
-| 17 (references) | Sotheara, left up for questions |
-| 18 (backup, console proof) | Sela, only if asked |
+| 13-16 (live check on new comments) | Sela |
+| 17 (conclusion) | Sotheara closes |
+| 18 (references) | Sotheara, left up for questions |
+| 19 (backup, console proof) | Sela, only if asked |
 
 Rule: whoever is asked a question answers it — do not hand it to the "owner" of that part. Part 8 requires everyone to be able to answer on any part.
 

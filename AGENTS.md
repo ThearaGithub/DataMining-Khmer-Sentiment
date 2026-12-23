@@ -68,6 +68,13 @@ Part 4 result (LinearSVC, 3-fold CV on the training split, macro F1): default
 0.600, word 0.811, char 0.807, union 0.818. Those are CV numbers; the honest
 held-out figure is 0.830 macro F1 — do not quote one as the other.
 
+Raw Facebook comments have no spaces between Khmer words. The saved model was
+trained on segmented text, so `src/demo_score.py` segments each live comment with
+`khmer-nltk` (`requirements.txt`) before scoring. Without this step, word features
+mostly miss and the model predicts neutral too often (for example, the police post
+looked 21 neutral / 10 negative / 2 positive instead of 23 negative / 8 neutral /
+2 positive). Never score raw Facebook comments without segmentation.
+
 ## Report and slides are only half-automatic
 
 `src/07_report.py` is a hand-written HTML template. Only f-string numbers come
@@ -81,7 +88,7 @@ grep the prose for the old claim and edit it.
 - `add_slide` numbers slides automatically (`len(prs.slides) + 1`); never pass an
   explicit number. Speaker notes are assigned with
   `zip(prs.slides, notes)` — if you add a slide and not a note, the mismatch is
-  silent and the trailing slides get no notes. Keep the count equal (17 today).
+  silent and the trailing slides get no notes. Keep the count equal (19 today).
 - `07` rebuilds only the `slide_*.png` figures; charts made by `05`/`06` are
   inputs. Figure titles carry no "Part N" prefix — part numbers belong in the
   report and the script, not on a projected chart.
@@ -143,15 +150,26 @@ grep the prose for the old claim and edit it.
 - The tokenizer bug, missing majority baseline, missing speaker notes and Part 5
   screenshots are all closed. Do not re-report them as defects, and do not
   "restore" the deleted requirement-audit file.
-- Deck is **18 slides**: 1–16 spoken, 17 References (left up during questions),
-  18 backup (console screenshot + headline numbers). `PRESENTATION_SCRIPT.md` is
+- Deck is **19 slides**: 1–17 spoken, 18 References (left up during questions),
+  19 backup (console screenshot + headline numbers). `PRESENTATION_SCRIPT.md` is
   the single presentation document — timed script (9:55 total, 140 wpm basis),
   number sheet, slide ownership, Q&A answers — and its slide numbers are parsed
   by `· h:mm` headings, so keep that format when editing.
-- Slide 14's thread genuinely produced 0 positive predictions out of 17; the
-  caption says so. Do not relabel a comment to manufacture balance.
+- Slide 13's sale post: 64 comments, predicted 48 neutral / 12 positive / 4 negative,
+  8 of 64 below a 0.5 margin.
+- Slide 14's thread: 17 comments, predicted 8 neutral / 6 negative / 3 positive;
+  all three positives are low-margin banter. Do not relabel a comment to
+  manufacture balance.
 - Slide 15 is the police news post: 33 comments loaded from a 335-comment post,
-  predicted 21 neutral / 10 negative / 2 positive. Both positives are below the
-  0.5 review margin; the caption and speaker note say so.
+  predicted 23 negative / 8 neutral / 2 positive (negative majority, all three
+  moods). 9 of 33 are below the 0.5 review margin; one positive is confident and
+  the other sits at zero margin. The slide shows two negative crops and one
+  positive crop; `police_negative2.png` is the former neutral crop, now correctly
+  predicted negative after segmentation.
+- Slide 16 is the VOD Khmer video post: 592 public comments collected from a
+  1.1K-comment thread, predicted 401 negative / 127 neutral / 64 positive
+  (67.7% negative). 157 of 592 sit below 0.5 margin. Evidence files:
+  `collected_post_vod_shoe.png`, `comments/vod_shoe_{positive,neutral,negative}.png`,
+  `figures/slide_collected_vod_shoe.png`.
 - Remaining work is human-only: written dataset approval (the user has chosen not
   to pursue it), per-member contribution evidence, and one rehearsal.

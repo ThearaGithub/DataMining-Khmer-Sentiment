@@ -48,7 +48,9 @@ other scripts finish in well under a minute each.
 
 For the live demo, `python src/demo_score.py <comments.csv|.txt>` scores one comment thread
 with the saved model and prints its label mix - run it before choosing a thread for a slide,
-so the demo is not five neutrals in a row. It writes `results/demo_<name>.csv` (git-ignored).
+so the demo is not five neutrals in a row. Raw Facebook comments have no spaces between
+Khmer words, so the helper segments each comment with `khmer-nltk` first, matching the
+segmented text the model was trained on. It writes `results/demo_<name>.csv` (git-ignored).
 
 `src/07_report.py` prints the report to PDF with headless Chrome. If Chrome is not found,
 open `report/Khmer_Sentiment_Final_Report.html` in a browser and use *Print → Save as PDF*.
@@ -82,7 +84,7 @@ report/         final PDF report, HTML source, PowerPoint slides
 ## Deliverables produced
 
 - `report/Khmer_Sentiment_Final_Report.pdf` — full report, Parts 1–8 + references + appendices
-- `report/Khmer_Sentiment_Slides.pptx` — 18-slide presentation (script in `PRESENTATION_SCRIPT.md`)
+- `report/Khmer_Sentiment_Slides.pptx` — 19-slide presentation (script in `PRESENTATION_SCRIPT.md`)
 - `data/raw/khmer_social_comments_raw.csv` — original dataset
 - `data/cleaned/khmer_social_comments_cleaned.csv` — cleaned dataset
 - `src/*.py` — source code (also the "experimental results" folder `results/`)
@@ -93,3 +95,4 @@ report/         final PDF report, HTML source, PowerPoint slides
 - The corpus is one domain (food/dining comments); cross-domain performance is unknown.
 - No metadata (date, platform, author) is published, so no trend or demographic analysis.
 - The raw file's perfect 1:1:1 balance is an artefact of duplication; real balance is 45/38/17.
+- Raw social-media comments have no Khmer word spaces; the live-demo helper segments them with `khmer-nltk` before scoring so the model sees the same format as training.

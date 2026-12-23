@@ -28,6 +28,22 @@ import pandas as pd
 from common import LABELS, MODELS, RESULTS
 
 
+def segment_comments(comments: list[str]) -> list[str]:
+    """Add Khmer word boundaries, as in the cleaned training data.
+
+    The saved model was trained on text with spaces between Khmer words. Raw
+    Facebook comments have no spaces, so word features mostly miss; segmenting
+    them first gives the model the same input format it learned from.
+    """
+    try:
+        from khmernltk import word_tokenize
+    except ImportError as exc:
+        raise SystemExit(
+            "Live scoring needs Khmer word segmentation. Run: pip install khmer-nltk"
+        ) from exc
+    return [" ".join(word_tokenize(text)) for text in comments]
+
+
 def load_comments(path: str, column: str) -> list[str]:
     if path.lower().endswith(".csv"):
         df = pd.read_csv(path, encoding="utf-8-sig")
@@ -49,9 +65,10 @@ def main() -> None:
     ap.add_argument("--out", default=None, help="output csv name in results/")
     args = ap.parse_args()
 
-    comments = load_comments(args.path, args.column)
-    if not comments:
+    raw_comments = load_comments(args.path, args.column)
+    if not raw_comments:
         raise SystemExit("No non-empty comments found.")
+    comments = segment_comments(raw_comments)
 
     model = joblib.load(MODELS / "best_sentiment_model.joblib")
     scores = np.asarray(model.decision_function(comments), dtype=float)
@@ -59,7 +76,7 @@ def main() -> None:
     ordered = np.sort(scores, axis=1)[:, ::-1]
     margin = ordered[:, 0] - ordered[:, 1]
 
-    df = pd.DataFrame({"comment": comments, "label": labels, "margin": margin.round(2)})
+    df = pd.DataFrame({"comment": raw_comments, "label": labels, "margin": margin.round(2)})
     df = df.sort_values("margin", ascending=False).reset_index(drop=True)
 
     print(f"\n{len(df)} comments from {args.path}")

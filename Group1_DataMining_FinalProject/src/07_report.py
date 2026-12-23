@@ -1050,11 +1050,11 @@ def slide_collected_demo() -> None:
     setup = __import__("common").setup_matplotlib
     setup()
     rows = [
-        ("neutral", 0.00), ("neutral", 0.02), ("negative", 0.03), ("neutral", 0.07),
-        ("neutral", 0.09), ("negative", 0.09), ("neutral", 0.12), ("neutral", 0.13),
-        ("neutral", 0.23), ("negative", 0.24), ("neutral", 0.26), ("neutral", 0.27),
-        ("neutral", 0.28), ("negative", 0.34), ("neutral", 0.86), ("neutral", 0.93),
-        ("neutral", 1.24),
+        ("positive", 0.00), ("neutral", 0.09), ("neutral", 0.13), ("neutral", 0.17),
+        ("neutral", 0.23), ("negative", 0.24), ("positive", 0.26), ("neutral", 0.33),
+        ("negative", 0.47), ("negative", 0.90), ("positive", 0.96), ("negative", 0.98),
+        ("negative", 1.12), ("negative", 1.14), ("neutral", 1.30), ("neutral", 1.46),
+        ("neutral", 1.60),
     ]
     labels = [r[0] for r in rows]
     margins = [r[1] for r in rows]
@@ -1069,9 +1069,10 @@ def slide_collected_demo() -> None:
     ax.tick_params(axis="x", labelsize=9)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
-    handles = [plt.Rectangle((0, 0), 1, 1, color=PALETTE[l]) for l in ("neutral", "negative")]
-    ax.legend(handles, ["predicted neutral", "predicted negative"], loc="lower right",
-              fontsize=9, frameon=False)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=PALETTE[l])
+               for l in ("neutral", "negative", "positive")]
+    ax.legend(handles, ["predicted neutral", "predicted negative", "predicted positive"],
+              loc="lower right", fontsize=9, frameon=False)
     fig.tight_layout()
     fig.savefig(FIGURES / "slide_collected_margins.png", dpi=200)
     plt.close(fig)
@@ -1091,21 +1092,21 @@ def slide_collected_sale_post() -> None:
     setup = __import__("common").setup_matplotlib
     setup()
     rows = [
-        ("positive", 0.07), ("neutral", 0.09), ("neutral", 0.14), ("negative", 0.29),
-        ("neutral", 0.32), ("neutral", 0.44), ("neutral", 0.47), ("neutral", 0.50),
-        ("neutral", 0.52), ("neutral", 0.56), ("neutral", 0.56), ("neutral", 0.60),
-        ("neutral", 0.65), ("neutral", 0.66), ("neutral", 0.67), ("positive", 0.69),
-        ("neutral", 0.72), ("neutral", 0.74), ("neutral", 0.81), ("neutral", 0.82),
-        ("neutral", 0.82), ("neutral", 0.86), ("positive", 0.89), ("neutral", 0.90),
-        ("neutral", 0.91), ("neutral", 0.94), ("neutral", 1.01), ("neutral", 1.03),
-        ("neutral", 1.07), ("neutral", 1.08), ("positive", 1.10), ("neutral", 1.11),
-        ("neutral", 1.12), ("neutral", 1.13), ("neutral", 1.14), ("neutral", 1.16),
-        ("neutral", 1.16), ("neutral", 1.17), ("neutral", 1.17), ("neutral", 1.19),
-        ("neutral", 1.19), ("neutral", 1.25), ("neutral", 1.27), ("neutral", 1.32),
-        ("neutral", 1.33), ("positive", 1.38), ("neutral", 1.39), ("neutral", 1.41),
-        ("positive", 1.42), ("neutral", 1.43), ("neutral", 1.47), ("neutral", 1.50),
-        ("neutral", 1.51), ("neutral", 1.51), ("neutral", 1.52), ("neutral", 1.58),
-        ("neutral", 1.64), ("neutral", 2.18), ("positive", 4.33), ("positive", 4.33),
+        ("neutral", 0.18), ("neutral", 0.30), ("negative", 0.33), ("neutral", 0.37),
+        ("neutral", 0.37), ("neutral", 0.39), ("neutral", 0.42), ("negative", 0.45),
+        ("neutral", 0.50), ("positive", 0.51), ("neutral", 0.61), ("neutral", 0.64),
+        ("neutral", 0.70), ("neutral", 0.71), ("neutral", 0.77), ("neutral", 0.78),
+        ("neutral", 0.86), ("neutral", 1.03), ("neutral", 1.07), ("neutral", 1.08),
+        ("neutral", 1.12), ("neutral", 1.12), ("neutral", 1.21), ("neutral", 1.34),
+        ("negative", 1.35), ("neutral", 1.42), ("neutral", 1.49), ("neutral", 1.55),
+        ("neutral", 1.57), ("neutral", 1.60), ("neutral", 1.61), ("neutral", 1.63),
+        ("positive", 1.68), ("neutral", 1.73), ("neutral", 1.77), ("neutral", 1.82),
+        ("neutral", 1.83), ("negative", 1.86), ("neutral", 1.88), ("neutral", 1.93),
+        ("neutral", 1.96), ("neutral", 1.99), ("neutral", 1.99), ("neutral", 2.14),
+        ("positive", 2.26), ("neutral", 2.35), ("neutral", 2.43), ("neutral", 2.45),
+        ("neutral", 2.47), ("neutral", 2.49), ("neutral", 2.50), ("positive", 2.59),
+        ("neutral", 2.62), ("positive", 2.86), ("neutral", 2.87), ("neutral", 3.00),
+        ("positive", 3.44), ("neutral", 3.50), ("positive", 4.33), ("positive", 4.33),
         ("positive", 4.33), ("positive", 4.33), ("positive", 4.33), ("positive", 4.33),
     ]
     labels = [r[0] for r in rows]
@@ -1144,15 +1145,15 @@ def slide_collected_police_post() -> None:
     setup = __import__("common").setup_matplotlib
     setup()
     rows = [
-        ("negative", 0.02), ("neutral", 0.04), ("neutral", 0.04), ("negative", 0.08),
-        ("negative", 0.08), ("negative", 0.11), ("neutral", 0.15), ("neutral", 0.16),
-        ("positive", 0.18), ("neutral", 0.21), ("neutral", 0.29), ("neutral", 0.31),
-        ("neutral", 0.34), ("neutral", 0.36), ("neutral", 0.36), ("neutral", 0.44),
-        ("positive", 0.45), ("neutral", 0.46), ("neutral", 0.46), ("neutral", 0.47),
-        ("neutral", 0.47), ("neutral", 0.49), ("negative", 0.51), ("negative", 0.55),
-        ("negative", 0.56), ("negative", 0.58), ("negative", 0.74), ("neutral", 0.78),
-        ("neutral", 0.86), ("neutral", 0.97), ("neutral", 1.18), ("neutral", 1.21),
-        ("negative", 1.43),
+        ("positive", 0.00), ("negative", 0.05), ("negative", 0.08), ("negative", 0.14),
+        ("neutral", 0.15), ("negative", 0.15), ("neutral", 0.18), ("neutral", 0.22),
+        ("neutral", 0.49), ("negative", 0.57), ("neutral", 0.58), ("negative", 0.60),
+        ("negative", 0.60), ("negative", 0.62), ("neutral", 0.77), ("negative", 0.81),
+        ("negative", 0.82), ("negative", 0.83), ("neutral", 0.94), ("negative", 0.97),
+        ("negative", 1.05), ("negative", 1.07), ("negative", 1.14), ("negative", 1.16),
+        ("negative", 1.23), ("neutral", 1.36), ("negative", 1.57), ("positive", 1.70),
+        ("negative", 1.92), ("negative", 2.00), ("negative", 2.88), ("negative", 2.91),
+        ("negative", 3.41),
     ]
     labels = [r[0] for r in rows]
     margins = [r[1] for r in rows]
@@ -1173,6 +1174,46 @@ def slide_collected_police_post() -> None:
               loc="lower right", fontsize=9, frameon=False)
     fig.tight_layout()
     fig.savefig(FIGURES / "slide_collected_margins_police.png", dpi=200)
+    plt.close(fig)
+
+
+def slide_collected_vod_shoe_post() -> None:
+    """Negative-majority summary for 592 comments from a VOD Khmer video post."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    setup = __import__("common").setup_matplotlib
+    setup()
+    labels = ["negative", "neutral", "positive"]
+    counts = [401, 127, 64]
+    medians = [1.44, 0.42, 0.85]
+    colors = [PALETTE[l] for l in labels[::-1]]
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.6),
+                             gridspec_kw={"width_ratios": [1.25, 1.0]})
+    ax = axes[0]
+    ax.barh(labels[::-1], counts[::-1], color=colors, height=0.68)
+    for i, v in enumerate(counts[::-1]):
+        ax.text(v + 9, i, f"{v} ({100 * v / 592:.0f}%)", va="center", fontsize=10)
+    ax.set_xlim(0, 500)
+    ax.set_title("592 collected comments", fontsize=13)
+    ax.set_xlabel("predicted class", fontsize=9)
+    ax.tick_params(axis="y", labelsize=11)
+    ax.tick_params(axis="x", labelsize=8)
+    ax = axes[1]
+    ax.barh(labels[::-1], medians[::-1], color=colors, height=0.68)
+    ax.axvline(0.5, color="#333333", linestyle="--", linewidth=1.2)
+    ax.set_xlim(0, 1.7)
+    ax.set_title("Median decision margin", fontsize=13)
+    ax.set_xlabel("top class minus runner-up", fontsize=9)
+    ax.tick_params(axis="y", labelleft=False)
+    ax.tick_params(axis="x", labelsize=8)
+    for i, v in enumerate(medians[::-1]):
+        ax.text(v + 0.04, i, f"{v:.2f}", va="center", fontsize=9)
+    fig.suptitle("Negative is the top predicted mood", fontsize=13, fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(FIGURES / "slide_collected_vod_shoe.png", dpi=200)
     plt.close(fig)
 
 
@@ -1471,6 +1512,7 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     slide_collected_demo()
     slide_collected_sale_post()
     slide_collected_police_post()
+    slide_collected_vod_shoe_post()
 
     def demo_slide(title, caption, post_name, chart_name, comments, chart_w=5.4):
         """Post on the left, three real comments in the middle, margins on the right."""
@@ -1519,8 +1561,8 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
 
     demo_slide(
         "Live check - 64 comments from a sale post",
-        "64 comments collected live after training; predicted 51 neutral, 12 positive, "
-        "1 negative - only 7 sit below a 0.5 margin",
+        "64 comments collected live after training; predicted 48 neutral, 12 positive, "
+        "4 negative - 8 of 64 sit below a 0.5 margin",
         "collected_post_18fG4.png", "slide_collected_margins_sale.png",
         [("sale_positive", "positive"), ("sale_neutral", "neutral"),
          ("sale_negative", "negative")],
@@ -1528,20 +1570,29 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
 
     demo_slide(
         "Live check - 17 comments from a small thread",
-        "17 comments from a public Khmer post; predicted 13 neutral, 4 negative, 0 positive - "
-        "14 of 17 below a 0.5 margin, and the negatives are banter",
+        "17 comments from a public Khmer post; predicted 8 neutral, 6 negative, 3 positive - "
+        "9 of 17 below a 0.5 margin; the low-margin positives are banter",
         "collected_post_full.png", "slide_collected_margins.png",
         [("thread_negative", "negative"), ("thread_neutral", "neutral"),
-         ("thread_b", "neutral")],
+         ("thread_positive", "positive")],
     )
 
     demo_slide(
-        "Live check - 33 comments, all 3 moods",
-        "33 comments from a public police news post; predicted 21 neutral, 10 negative, "
-        "2 positive - all three moods in one thread; 22 of 33 sit below a 0.5 margin",
+        "Live check - 33 comments, negative majority",
+        "33 comments from a public police news post; predicted 23 negative, 8 neutral, "
+        "2 positive - all three moods in one thread; 9 of 33 sit below a 0.5 margin",
         "collected_post_police.png", "slide_collected_margins_police.png",
-        [("police_positive", "positive"), ("police_neutral", "neutral"),
+        [("police_positive", "positive"), ("police_negative2", "negative"),
          ("police_negative", "negative")],
+    )
+
+    demo_slide(
+        "Live check - 592 comments, negative majority",
+        "592 public comments from a VOD Khmer video post, word-segmented before scoring; "
+        "predicted 401 negative, 127 neutral, 64 positive - 157 of 592 sit below a 0.5 margin",
+        "collected_post_vod_shoe.png", "slide_collected_vod_shoe.png",
+        [("vod_shoe_positive", "positive"), ("vod_shoe_neutral", "neutral"),
+         ("vod_shoe_negative", "negative")],
     )
 
     # 15 conclusion
@@ -1638,19 +1689,28 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "the Part 4 log-odds analysis; the two independent methods agree.",
         "Presenter: Sela. Live check, spoken part of the talk. 64 comments pulled from a "
         "96-comment furniture post after training, with the hidden comments and replies "
-        "expanded in the browser. Point at the three real comments on screen: praise is "
-        "predicted confident and positive, a branch question stays neutral. There are no "
-        "labels, so this is deployment, not accuracy; the low-margin comments are all "
-        "price questions, which is exactly the human-review queue from Part 6.",
-        "Presenter: Sela. The same model on a smaller 17-comment thread, where 14 of 17 "
-        "margins sit below 0.5. Point at the red comment: the model calls friendly banter "
-        "negative, which is a misread, and that is exactly why low margins go to a human. "
-        "No positive in this thread at all.",
+        "expanded in the browser. Words are segmented before scoring, as in training. "
+        "The model predicts 48 neutral, 12 positive and 4 negative; 8 of 64 sit below 0.5. "
+        "Point at the three real comments on screen: praise is predicted confident and "
+        "positive, a branch question stays neutral. There are no labels, so this is "
+        "deployment, not accuracy; the low-margin comments are price questions, which is "
+        "exactly the human-review queue from Part 6.",
+        "Presenter: Sela. The same model on a smaller 17-comment thread, where 9 of 17 "
+        "margins sit below 0.5. Predicted 8 neutral, 6 negative and 3 positive. Point at the "
+        "red comment: the model calls friendly banter negative, which is a misread, and that "
+        "is exactly why low margins go to a human. The three positives are low-margin banter.",
         "Presenter: Sela. A third live check on a public police news post: 33 comments loaded "
-        "from a 335-comment post, and the model predicts all three classes in one thread - "
-        "21 neutral, 10 negative and 2 positive. Point at the confident negative and neutral "
-        "crops, then at the positive one: its margin is below 0.5, so it still goes to a human "
-        "reviewer. This is deployment on new comments, not accuracy.",
+        "from a 335-comment post, and the model predicts 23 negative, 8 neutral and 2 positive - "
+        "a negative majority with all three classes in one thread. Point at the confident "
+        "negative crops and the positive crop; the second positive sits at zero margin, so it "
+        "still goes to a human reviewer. This is deployment on new comments, not accuracy.",
+        "Presenter: Sela. A fourth live check on a public VOD Khmer video post: 592 public "
+        "comments collected from a 1.1K-comment thread and scored after Khmer word "
+        "segmentation. The model predicts 401 negative, 127 neutral and 64 positive - a clear "
+        "negative majority; 157 of 592 sit below the 0.5 review margin. Point at the three "
+        "real comment crops: the negative one is an insult, the neutral one is a factual "
+        "statement, and the positive one is a peace message. This is deployment on new "
+        "comments, not accuracy.",
         "Presenter: all (Sotheara closes). Repeat the baseline, the three main limitations and "
         "the next steps. Invite questions on any part; any member may answer.",
         "Presenter: Sotheara. Leave this slide up while questions are taken. If anyone asks "
