@@ -1257,6 +1257,46 @@ def slide_collected_positive_post() -> None:
     plt.close(fig)
 
 
+def slide_collected_positive_majority_post() -> None:
+    """Summary chart for 38 comments with a positive majority."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    setup = __import__("common").setup_matplotlib
+    setup()
+    labels = ["positive", "neutral", "negative"]
+    counts = [23, 14, 1]
+    medians = [1.24, 1.12, 0.03]
+    colors = [PALETTE[l] for l in labels[::-1]]
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.6),
+                             gridspec_kw={"width_ratios": [1.25, 1.0]})
+    ax = axes[0]
+    ax.barh(labels[::-1], counts[::-1], color=colors, height=0.68)
+    for i, v in enumerate(counts[::-1]):
+        ax.text(v + 0.5, i, f"{v} ({100 * v / 38:.0f}%)", va="center", fontsize=10)
+    ax.set_xlim(0, 29)
+    ax.set_title("38 collected comments", fontsize=13)
+    ax.set_xlabel("predicted class", fontsize=9)
+    ax.tick_params(axis="y", labelsize=11)
+    ax.tick_params(axis="x", labelsize=8)
+    ax = axes[1]
+    ax.barh(labels[::-1], medians[::-1], color=colors, height=0.68)
+    ax.axvline(0.5, color="#333333", linestyle="--", linewidth=1.2)
+    ax.set_xlim(0, 1.5)
+    ax.set_title("Median decision margin", fontsize=13)
+    ax.set_xlabel("top class minus runner-up", fontsize=9)
+    ax.tick_params(axis="y", labelleft=False)
+    ax.tick_params(axis="x", labelsize=8)
+    for i, v in enumerate(medians[::-1]):
+        ax.text(v + 0.04, i, f"{v:.2f}", va="center", fontsize=9)
+    fig.suptitle("Positive is the majority mood", fontsize=13, fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(FIGURES / "slide_collected_pos_majority.png", dpi=200)
+    plt.close(fig)
+
+
 def slide_pipeline() -> None:
     """One row of boxes: raw data to explainability, with the number that matters."""
     import matplotlib
@@ -1554,6 +1594,7 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     slide_collected_police_post()
     slide_collected_vod_shoe_post()
     slide_collected_positive_post()
+    slide_collected_positive_majority_post()
 
     def demo_slide(title, caption, post_name, chart_name, comments, chart_w=5.4):
         """Post on the left, three real comments in the middle, margins on the right."""
@@ -1644,6 +1685,16 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "collected_post_lai_positive.png", "slide_collected_lai_positive.png",
         [("lai_positive", "positive"), ("lai_neutral", "neutral"),
          ("lai_negative", "negative")],
+    )
+
+    demo_slide(
+        "Live check - 38 comments, positive majority",
+        "38 public comments from a Khmer video post, word-segmented before scoring; "
+        "predicted 23 positive, 14 neutral, 1 negative - positive majority (60.5%); "
+        "6 of 38 sit below a 0.5 margin",
+        "collected_post_pos_majority.png", "slide_collected_pos_majority.png",
+        [("pos_majority_positive", "positive"), ("pos_majority_neutral", "neutral"),
+         ("pos_majority_negative", "negative")],
     )
 
     # 15 conclusion
@@ -1767,6 +1818,11 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "and 26 neutral - positive is the top class, though not over half; 38 of 101 sit "
         "below the 0.5 review margin. Point at the three crops: praise, a neutral request, "
         "and a negative comment. This completes the three top moods across the live checks.",
+        "Presenter: Sela. A sixth live check on a Khmer video post: 38 text comments collected "
+        "and segmented before scoring. The model predicts 23 positive, 14 neutral and 1 "
+        "negative - a positive majority of 60.5%; 6 of 38 sit below the 0.5 review margin. "
+        "Point at the three crops: praise, a neutral comparison, and one weak negative "
+        "comment with a margin of 0.03, which goes to a human reviewer.",
         "Presenter: all (Sotheara closes). Repeat the baseline, the three main limitations and "
         "the next steps. Invite questions on any part; any member may answer.",
         "Presenter: Sotheara. Leave this slide up while questions are taken. If anyone asks "

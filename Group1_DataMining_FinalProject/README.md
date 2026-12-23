@@ -84,7 +84,7 @@ report/         final PDF report, HTML source, PowerPoint slides
 ## Deliverables produced
 
 - `report/Khmer_Sentiment_Final_Report.pdf` — full report, Parts 1–8 + references + appendices
-- `report/Khmer_Sentiment_Slides.pptx` — 20-slide presentation (script in `PRESENTATION_SCRIPT.md`)
+- `report/Khmer_Sentiment_Slides.pptx` — 21-slide presentation (script in `PRESENTATION_SCRIPT.md`)
 - `data/raw/khmer_social_comments_raw.csv` — original dataset
 - `data/cleaned/khmer_social_comments_cleaned.csv` — cleaned dataset
 - `src/*.py` — source code (also the "experimental results" folder `results/`)
