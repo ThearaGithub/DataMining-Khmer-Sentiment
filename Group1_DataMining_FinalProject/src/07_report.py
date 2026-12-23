@@ -1130,6 +1130,52 @@ def slide_collected_sale_post() -> None:
     plt.close(fig)
 
 
+def slide_collected_police_post() -> None:
+    """Margins for the 33 comments collected from a 335-comment police post.
+
+    Frozen snapshot of that run, same reason as the other demo slides: the raw
+    texts are personal data and stay out of the repository.
+    """
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    setup = __import__("common").setup_matplotlib
+    setup()
+    rows = [
+        ("negative", 0.02), ("neutral", 0.04), ("neutral", 0.04), ("negative", 0.08),
+        ("negative", 0.08), ("negative", 0.11), ("neutral", 0.15), ("neutral", 0.16),
+        ("positive", 0.18), ("neutral", 0.21), ("neutral", 0.29), ("neutral", 0.31),
+        ("neutral", 0.34), ("neutral", 0.36), ("neutral", 0.36), ("neutral", 0.44),
+        ("positive", 0.45), ("neutral", 0.46), ("neutral", 0.46), ("neutral", 0.47),
+        ("neutral", 0.47), ("neutral", 0.49), ("negative", 0.51), ("negative", 0.55),
+        ("negative", 0.56), ("negative", 0.58), ("negative", 0.74), ("neutral", 0.78),
+        ("neutral", 0.86), ("neutral", 0.97), ("neutral", 1.18), ("neutral", 1.21),
+        ("negative", 1.43),
+    ]
+    labels = [r[0] for r in rows]
+    margins = [r[1] for r in rows]
+    fig, ax = plt.subplots(figsize=(7.2, 3.6))
+    ax.barh(range(len(rows)), margins, color=[PALETTE[l] for l in labels], height=0.8)
+    ax.axvline(0.5, color="#333333", linestyle="--", linewidth=1.2)
+    ax.text(0.53, len(rows) - 1.0, "review threshold", fontsize=10, color="#333333")
+    ax.set_yticks([])
+    ax.set_xlim(0, 1.55)
+    ax.set_xlabel("decision margin (top class minus runner-up)", fontsize=10)
+    ax.set_title("33 collected comments, sorted by margin", fontsize=14)
+    ax.tick_params(axis="x", labelsize=9)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=PALETTE[l])
+               for l in ("neutral", "positive", "negative")]
+    ax.legend(handles, ["predicted neutral", "predicted positive", "predicted negative"],
+              loc="lower right", fontsize=9, frameon=False)
+    fig.tight_layout()
+    fig.savefig(FIGURES / "slide_collected_margins_police.png", dpi=200)
+    plt.close(fig)
+
+
 def slide_pipeline() -> None:
     """One row of boxes: raw data to explainability, with the number that matters."""
     import matplotlib
@@ -1424,6 +1470,7 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     # the repo (personal data) and are not read at build time.
     slide_collected_demo()
     slide_collected_sale_post()
+    slide_collected_police_post()
 
     def demo_slide(title, caption, post_name, chart_name, comments, chart_w=5.4):
         """Post on the left, three real comments in the middle, margins on the right."""
@@ -1488,7 +1535,16 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
          ("thread_b", "neutral")],
     )
 
-    # 14 conclusion
+    demo_slide(
+        "Live check - 33 comments, all 3 moods",
+        "33 comments from a public police news post; predicted 21 neutral, 10 negative, "
+        "2 positive - all three moods in one thread; 22 of 33 sit below a 0.5 margin",
+        "collected_post_police.png", "slide_collected_margins_police.png",
+        [("police_positive", "positive"), ("police_neutral", "neutral"),
+         ("police_negative", "negative")],
+    )
+
+    # 15 conclusion
     add_slide("Conclusion", [
         f"Classical models reach {best_row['accuracy']:.1%} accuracy / {best_row['f1_macro']:.3f} macro F1",
         "Text representation mattered more than algorithm choice",
@@ -1590,6 +1646,11 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "margins sit below 0.5. Point at the red comment: the model calls friendly banter "
         "negative, which is a misread, and that is exactly why low margins go to a human. "
         "No positive in this thread at all.",
+        "Presenter: Sela. A third live check on a public police news post: 33 comments loaded "
+        "from a 335-comment post, and the model predicts all three classes in one thread - "
+        "21 neutral, 10 negative and 2 positive. Point at the confident negative and neutral "
+        "crops, then at the positive one: its margin is below 0.5, so it still goes to a human "
+        "reviewer. This is deployment on new comments, not accuracy.",
         "Presenter: all (Sotheara closes). Repeat the baseline, the three main limitations and "
         "the next steps. Invite questions on any part; any member may answer.",
         "Presenter: Sotheara. Leave this slide up while questions are taken. If anyone asks "

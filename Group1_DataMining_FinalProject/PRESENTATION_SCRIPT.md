@@ -1,6 +1,6 @@
 # Presentation Script
 
-Companion to `report/Khmer_Sentiment_Slides.pptx` (17 slides: 15 spoken, 16 is References left up while questions are taken, 17 is the console proof shown only if asked).
+Companion to `report/Khmer_Sentiment_Slides.pptx` (18 slides: 16 spoken, 17 is References left up while questions are taken, 18 is the console proof shown only if asked).
 Say it in your own words where you can. The figures are the part to keep exact; every one below is checked against `results/*.json`.
 
 Target: **10 minutes speaking + 5 minutes questions.** Word counts assume about 140 words per minute.
@@ -151,7 +151,15 @@ Here the pattern reverses — 14 of the 17 are below the threshold. But the reas
 
 Two threads, different sizes, one behaviour. That is what we would hand to a human reviewer.
 
-## Slide 15 — Conclusion · Sotheara · 0:45
+## Slide 15 — Live check, all 3 moods · Sela · 0:25
+
+One more thread, a public police news post, to check that the model can find all three moods in one place.
+
+We loaded 33 comments from the 335-comment post. The model predicted 21 neutral, 10 negative and 2 positive — all three classes in one thread. Twenty-two of the 33 sit below the 0.5 margin.
+
+The point is the same as before. The confident negative and neutral comments are clear. The two positives are low-margin, so they still go to a human reviewer, not straight to an automatic decision.
+
+## Slide 16 — Conclusion · Sotheara · 0:45
 
 To close.
 
@@ -165,7 +173,7 @@ We are explicit about four limits. The labels are noisy and unaudited. The data 
 
 Thank you. We are happy to take questions on any part, and any member can answer.
 
-## Slide 16 — References · Sotheara · 0:00
+## Slide 17 — References · Sotheara · 0:00
 
 Leave this up as the closing slide. It is not spoken: it is there so anyone can see where every number and method came from - the dataset card, scikit-learn, pandas, McNemar's test and the two standard textbooks for TF-IDF, Naive Bayes and evaluation metrics. The full list, plus the reproducibility appendix, is in the report.
 
@@ -173,7 +181,7 @@ Leave this up as the closing slide. It is not spoken: it is there so anyone can 
 
 ## If you are running long
 
-Cut, in this order: Slide 14 (the 17-comment thread; say one sentence over Slide 13 instead), the examples on Slide 5, the last two bullets on Slide 9, the per-language detail on Slide 11, and the log-odds cross-check on Slide 12. Never cut the baseline on Slide 10, the tokenizer finding on Slide 8, or Slide 13 — a live result on new data is the most convincing thing in the talk.
+Cut, in this order: Slide 14 (the 17-comment thread; say one sentence over Slide 13 instead), Slide 15 (the police post; keep one line over Slide 13 that the same model finds all three moods in one new thread), the examples on Slide 5, the last two bullets on Slide 9, the per-language detail on Slide 11, and the log-odds cross-check on Slide 12. Never cut the baseline on Slide 10, the tokenizer finding on Slide 8, or Slide 13 — a live result on new data is the most convincing thing in the talk.
 
 ## If you are running short
 
@@ -210,10 +218,10 @@ All three models: Naive Bayes 0.7602 / 0.7489, Linear SVM 0.8348 / 0.8297, Logis
 | 8 (tokenizer finding) | Youpheng |
 | 9-11 (algorithms, results, errors) | Sela |
 | 12 (what the model learned) | Youpheng |
-| 13-14 (live check on new comments) | Sela |
-| 15 (conclusion) | Sotheara closes |
-| 16 (references) | Sotheara, left up for questions |
-| 17 (backup, console proof) | Sela, only if asked |
+| 13-15 (live check on new comments) | Sela |
+| 16 (conclusion) | Sotheara closes |
+| 17 (references) | Sotheara, left up for questions |
+| 18 (backup, console proof) | Sela, only if asked |
 
 Rule: whoever is asked a question answers it — do not hand it to the "owner" of that part. Part 8 requires everyone to be able to answer on any part.
 

@@ -60,12 +60,19 @@ def setup_matplotlib() -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    from matplotlib import font_manager
+
+    available = {f.name for f in font_manager.fontManager.ttflist}
+    preferred = [
+        f for f in ("Khmer OS System", "Khmer UI", "Noto Sans Khmer", "DejaVu Sans")
+        if f in available
+    ]
     plt.rcParams.update(
         {
-            "font.family": "sans-serif",
-            # "Khmer OS System" carries both Latin and Khmer glyphs, so mixed
-            # chart labels render correctly (matplotlib has no glyph fallback).
-            "font.sans-serif": ["Khmer OS System", "Khmer UI", "DejaVu Sans"],
+            # matplotlib 3.6+ falls back per glyph across this family list, so a
+            # Khmer-only font plus DejaVu covers mixed Latin/Khmer labels on any OS.
+            "font.family": preferred or ["sans-serif"],
+            "font.sans-serif": preferred or ["DejaVu Sans"],
             "axes.unicode_minus": False,
             "figure.dpi": 120,
             "savefig.dpi": 200,

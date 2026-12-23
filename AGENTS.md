@@ -143,12 +143,15 @@ grep the prose for the old claim and edit it.
 - The tokenizer bug, missing majority baseline, missing speaker notes and Part 5
   screenshots are all closed. Do not re-report them as defects, and do not
   "restore" the deleted requirement-audit file.
-- Deck is **17 slides**: 1–15 spoken, 16 References (left up during questions),
-  17 backup (console screenshot + headline numbers). `PRESENTATION_SCRIPT.md` is
+- Deck is **18 slides**: 1–16 spoken, 17 References (left up during questions),
+  18 backup (console screenshot + headline numbers). `PRESENTATION_SCRIPT.md` is
   the single presentation document — timed script (9:55 total, 140 wpm basis),
   number sheet, slide ownership, Q&A answers — and its slide numbers are parsed
   by `· h:mm` headings, so keep that format when editing.
 - Slide 14's thread genuinely produced 0 positive predictions out of 17; the
   caption says so. Do not relabel a comment to manufacture balance.
+- Slide 15 is the police news post: 33 comments loaded from a 335-comment post,
+  predicted 21 neutral / 10 negative / 2 positive. Both positives are below the
+  0.5 review margin; the caption and speaker note say so.
 - Remaining work is human-only: written dataset approval (the user has chosen not
   to pursue it), per-member contribution evidence, and one rehearsal.
