@@ -3,9 +3,9 @@
 Data Mining final group project — Topic 6 (Social Media Sentiment Analysis), applied to
 Cambodian/Khmer social-media comments.
 
-> **Before submitting:** rename this folder to `YourGroupName_DataMining_FinalProject`
-> (assignment naming rule) and replace "Group 1 / Student 1…6" on the cover page and in
-> `src/07_report.py` with your real group name and members.
+> **Naming:** the folder is `Group1_DataMining_FinalProject`, which matches the required
+> `GroupName_DataMining_FinalProject` form. If the official group name changes, update
+> `GROUP` in `src/07_report.py` and the folder name together.
 
 ## Headline results (all produced by the code, not hand-entered)
 
@@ -48,7 +48,7 @@ other scripts finish in well under a minute each.
 
 For the live demo, `python src/demo_score.py <comments.csv|.txt>` scores one comment thread
 with the saved model and prints its label mix - run it before choosing a thread for a slide,
-so the demo is not five neutrals in a row. Raw Facebook comments have no spaces between
+so the live check shows more than one mood. Raw Facebook comments have no spaces between
 Khmer words, so the helper segments each comment with `khmer-nltk` first, matching the
 segmented text the model was trained on. It writes `results/demo_<name>.csv` (git-ignored).
 
@@ -64,7 +64,7 @@ show empty boxes.
 data/raw/       original dataset, untouched
 data/cleaned/   cleaned dataset used by Parts 4-7
 src/            one script per part (see table below)
-figures/        every chart used in the report (PNG)
+figures/        charts used in the report and slides (PNG)
 results/        JSON/CSV tables, predictions, tuning results
 models/         fitted scikit-learn pipelines (.joblib)
 report/         final PDF report, HTML source, PowerPoint slides
@@ -89,6 +89,18 @@ report/         final PDF report, HTML source, PowerPoint slides
 - `data/cleaned/khmer_social_comments_cleaned.csv` — cleaned dataset
 - `src/*.py` — source code (also the "experimental results" folder `results/`)
 
+## Team roles
+
+| Member | Primary responsibility | Slides |
+|---|---|---|
+| Khon Sotheara | Parts 1 + 2 + 8: problem, dataset collection and audit, conclusion | 1–4, 19–20 |
+| Theng Sivcheng | Part 3: preprocessing and cleaning | 5–7 |
+| Cheang Youpheng | Parts 4 + 7: transformation/EDA and knowledge discovery | 8, 12 |
+| Chea Sela | Parts 5 + 6: algorithms, evaluation and live checks | 9–11, 13–18, 21 |
+
+All four members take part in the presentation and can answer questions on any part. The
+full role table is also in Appendix D of the report.
+
 ## Notes and limitations (also discussed in Part 8)
 
 - Labels are crowdsourced and noisy; some confident "errors" are mislabelled comments.
@@ -96,3 +108,15 @@ report/         final PDF report, HTML source, PowerPoint slides
 - No metadata (date, platform, author) is published, so no trend or demographic analysis.
 - The raw file's perfect 1:1:1 balance is an artefact of duplication; real balance is 45/38/17.
 - Raw social-media comments have no Khmer word spaces; the live-demo helper segments them with `khmer-nltk` before scoring so the model sees the same format as training.
+
+## Presentation assets
+
+The title slide uses the institutional marks in `report/evidence/logos/` and the tool marks in
+`report/evidence/logos/tech/`. Each live-check slide has a coloured top-mood badge and a
+Facebook mark, so the mood is clear even when the chart is small. The chart title repeats the
+same mood share.
+
+All deck figures come from `figures/` (generated charts) or `report/evidence/` (public-post
+and comment captures). The six live-check counts are pinned in `src/07_report.py` and match the
+snapshots in `results/demo_*.csv`. If you change a count, update the chart function, the
+`demo_slide(...)` call, the speaker notes and this README together.

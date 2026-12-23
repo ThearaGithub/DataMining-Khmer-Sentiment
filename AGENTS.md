@@ -92,10 +92,14 @@ grep the prose for the old claim and edit it.
 - `07` rebuilds only the `slide_*.png` figures; charts made by `05`/`06` are
   inputs. Figure titles carry no "Part N" prefix — part numbers belong in the
   report and the script, not on a projected chart.
-- The title slide's three marks need a white band: the DSE mark is white on
-  maroon and vanishes on the navy background. Each mark carries its own name
-  underneath in dark type — an unlabelled crest reads as decoration, and the
-  institution names cannot live in one faint line at the bottom.
+- The title slide is a split navy cover: white fact card on the right, three
+  named institutional marks on a white lock-up panel along the bottom, and a
+  compact tool strip in the card (`report/evidence/logos/tech/`). Keep the marks
+  in the white panel; the DSE mark is white on maroon and vanishes on navy.
+- Every live-check slide has a coloured top-mood badge above the chart and a
+  Facebook mark beside the caption. The badge text and the chart subtitle must
+  use the same numbers as the `demo_slide(...)` call; the raw counts remain
+  pinned in `07_report.py` because the collected CSVs stay out of the repo.
 - Khmer renders as empty boxes without a Khmer Unicode font ("Khmer OS System" /
   "Khmer UI"), which affects matplotlib via `setup_matplotlib()` and the PDF. A
   log warning about a missing *bold* weight is harmless.
@@ -155,11 +159,12 @@ grep the prose for the old claim and edit it.
   the single presentation document — timed script (9:55 total, 140 wpm basis),
   number sheet, slide ownership, Q&A answers — and its slide numbers are parsed
   by `· h:mm` headings, so keep that format when editing.
-- Slide 13's sale post: 64 comments, predicted 48 neutral / 12 positive / 4 negative,
-  8 of 64 below a 0.5 margin.
+- Slide 13's sale post: 64 comments, predicted 48 neutral / 12 positive / 4 negative
+  (neutral majority, 75%), 8 of 64 below a 0.5 margin. The title and badge say
+  "neutral majority" so the chart cannot be mistaken for a balanced thread.
 - Slide 14's thread: 17 comments, predicted 8 neutral / 6 negative / 3 positive;
-  all three positives are low-margin banter. Do not relabel a comment to
-  manufacture balance.
+  neutral is the top mood at 47%, not a majority; all three positives are
+  low-margin banter. Do not relabel a comment to manufacture balance.
 - Slide 15 is the police news post: 33 comments loaded from a 335-comment post,
   predicted 23 negative / 8 neutral / 2 positive (negative majority, all three
   moods). 9 of 33 are below the 0.5 review margin; one positive is confident and
@@ -183,5 +188,7 @@ grep the prose for the old claim and edit it.
   Evidence files: `collected_post_pos_majority.png`,
   `comments/pos_majority_{positive,neutral,negative}.png`,
   `figures/slide_collected_pos_majority.png`.
-- Remaining work is human-only: written dataset approval (the user has chosen not
-  to pursue it), per-member contribution evidence, and one rehearsal.
+- Appendix D maps each member to parts, code evidence and slides. Remaining work is
+  human-only: written dataset approval (the user has chosen not to pursue it), any
+  individual contribution evidence the instructor asks for beyond that role map, and
+  one rehearsal.

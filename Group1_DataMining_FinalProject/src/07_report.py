@@ -18,7 +18,8 @@ from pathlib import Path
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.enum.text import PP_ALIGN
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.util import Inches, Pt
 
 from PIL import Image
@@ -262,7 +263,7 @@ def build_html() -> str:
         <b>Group members:</b> Khon Sotheara, Theng Sivcheng,<br>
         Cheang Youpheng, Chea Sela<br>
         <b>Course:</b> {esc(COURSE)}<br>
-        <b>Software:</b> Python 3.14 (pandas, NumPy, Matplotlib, scikit-learn)<br>
+        <b>Software:</b> Python 3.14 (pandas, NumPy, Matplotlib, scikit-learn, khmer-nltk)<br>
         <b>Date:</b> {esc(DATE)}
       </div>
     </div>""")
@@ -774,6 +775,7 @@ def build_html() -> str:
       band ({worst_len['mean']:.3f}) and the strongest in the {esc(best_len['length_bin'])} band
       ({best_len['mean']:.3f}). The dip is modest, but it is consistent with the linguistic
       explanation above: medium-length comments describe a situation and only imply the verdict.</p>
+      {figure('part7_accuracy_slices.png', 'Figure 7.3 – Accuracy by comment language and by length band. The dashed line is overall accuracy; n is the number of test comments in each slice.')}
       <h3>Confident mistakes</h3>
       {err_table}
       <p>These errors are informative, not random. Several “positive” comments contain
@@ -912,6 +914,12 @@ def build_html() -> str:
         <i>Journal of Machine Learning Research</i>, 12, 2825–2830.</li>
         <li>McKinney, W. (2010). Data Structures for Statistical Computing in Python.
         <i>Proceedings of the 9th Python in Science Conference</i>, 56–61.</li>
+        <li>Harris, C. R. et al. (2020). Array programming with NumPy.
+        <i>Nature</i>, 585, 357–362.</li>
+        <li>Hunter, J. D. (2007). Matplotlib: A 2D graphics environment.
+        <i>Computing in Science &amp; Engineering</i>, 9(3), 90–95.</li>
+        <li>Khmer-NLTK contributors. (2024). <i>khmer-nltk</i> [Computer software].
+        PyPI. <a href="https://pypi.org/project/khmer-nltk/">https://pypi.org/project/khmer-nltk/</a></li>
         <li>Monroe, B. L., Colaresi, M. P., &amp; Quinn, K. M. (2008). Fightin' Words: Lexical
         Feature Selection and Evaluation for Identifying the Content of Political Conflict.
         <i>Political Analysis</i>, 16(4), 372–403.</li>
@@ -939,7 +947,7 @@ python src/07_report.py          # Parts 1 &amp; 8 - this report + slides</code>
       <code>results</code> (JSON/CSV outputs and predictions), <code>models</code> (joblib
       pipelines), <code>report</code> (this document).</p>
       <p><b>Environment:</b> Python 3.14.10, pandas 3.0.5, numpy 2.5.3, scikit-learn 1.9.1,
-      matplotlib 3.11.2, scipy 1.18.1. No random result depends on the machine:
+      matplotlib 3.11.2, scipy 1.18.1, khmer-nltk 1.6. No random result depends on the machine:
       every split and model uses <code>random_state=42</code>.</p>
 
       <h1 class="part">Appendix B – Submission Checklist</h1>
@@ -951,8 +959,9 @@ python src/07_report.py          # Parts 1 &amp; 8 - this report + slides</code>
         <li>Experimental results – <code>results/</code>, <code>figures/</code> ✔</li>
         <li>Presentation slides – <code>report/Khmer_Sentiment_Slides.pptx</code> ✔</li>
         <li>References – see above ✔</li>
-        <li>File naming convention <code>GroupName_DataMining_FinalProject</code> – rename the
-        project folder to your official group name before submitting.</li>
+        <li>File naming convention <code>GroupName_DataMining_FinalProject</code> – the folder is
+        <code>Group1_DataMining_FinalProject</code>; if the official group name changes, update the
+        <code>GROUP</code> constant and the folder name together.</li>
       </ul>
 
       <h1 class="part">Appendix C – Part 5 Execution Evidence</h1>
@@ -978,6 +987,22 @@ python src/07_report.py          # Parts 1 &amp; 8 - this report + slides</code>
       setting; cross-validation runs on the training split only, so the test rows never
       influence tuning; and the fit times are reported per model, which is why the SVM is
       preferred over Logistic Regression when the two are statistically tied.</p>
+
+      <h1 class="part">Appendix D – Team Roles and Presentation Ownership</h1>
+      <p>The project was completed by four students. Parts 1 and 8 were collaborative;
+      each student owned at least one major technical part. The same split is used in the
+      speaker notes and in <code>PRESENTATION_SCRIPT.md</code>.</p>
+      <table class="data">
+        <thead><tr><th>Member</th><th>Primary responsibility</th><th>Main evidence</th><th>Slides</th></tr></thead>
+        <tbody>
+          <tr><td><b>Khon Sotheara</b></td><td>Parts 1 + 2 + 8: problem definition, dataset collection and audit, conclusion</td><td><code>src/01_collect_data.py</code>, dataset summary, report and deck assembly</td><td>1–4, 19–20</td></tr>
+          <tr><td><b>Theng Sivcheng</b></td><td>Part 3: preprocessing and cleaning</td><td><code>src/02_preprocess.py</code>, cleaned dataset, cleaning figures</td><td>5–7</td></tr>
+          <tr><td><b>Cheang Youpheng</b></td><td>Parts 4 + 7: transformation/EDA and knowledge discovery</td><td><code>src/03_eda_transform.py</code>, <code>src/06_visualize.py</code>, Part 4/7 figures</td><td>8, 12</td></tr>
+          <tr><td><b>Chea Sela</b></td><td>Parts 5 + 6: algorithms, evaluation and live checks</td><td><code>src/04_model.py</code>, <code>src/05_evaluate.py</code>, <code>src/demo_score.py</code>, model and result files</td><td>9–11, 13–18, 21</td></tr>
+        </tbody>
+      </table>
+      <p>All members reviewed the introduction and conclusion, checked each other's numbers,
+      and must be ready to answer questions on any part during the oral defence.</p>
     </div>""")
 
     return f"""<!DOCTYPE html>
@@ -1211,7 +1236,6 @@ def slide_collected_vod_shoe_post() -> None:
     ax.tick_params(axis="x", labelsize=8)
     for i, v in enumerate(medians[::-1]):
         ax.text(v + 0.04, i, f"{v:.2f}", va="center", fontsize=9)
-    fig.suptitle("Negative is the top predicted mood", fontsize=13, fontweight="bold")
     fig.tight_layout()
     fig.savefig(FIGURES / "slide_collected_vod_shoe.png", dpi=200)
     plt.close(fig)
@@ -1251,7 +1275,6 @@ def slide_collected_positive_post() -> None:
     ax.tick_params(axis="x", labelsize=8)
     for i, v in enumerate(medians[::-1]):
         ax.text(v + 0.03, i, f"{v:.2f}", va="center", fontsize=9)
-    fig.suptitle("Positive is the top predicted mood", fontsize=13, fontweight="bold")
     fig.tight_layout()
     fig.savefig(FIGURES / "slide_collected_lai_positive.png", dpi=200)
     plt.close(fig)
@@ -1275,7 +1298,7 @@ def slide_collected_positive_majority_post() -> None:
     ax = axes[0]
     ax.barh(labels[::-1], counts[::-1], color=colors, height=0.68)
     for i, v in enumerate(counts[::-1]):
-        ax.text(v + 0.5, i, f"{v} ({100 * v / 38:.0f}%)", va="center", fontsize=10)
+        ax.text(v + 0.5, i, f"{v} ({100 * v / 38:.1f}%)", va="center", fontsize=10)
     ax.set_xlim(0, 29)
     ax.set_title("38 collected comments", fontsize=13)
     ax.set_xlabel("predicted class", fontsize=9)
@@ -1291,7 +1314,6 @@ def slide_collected_positive_majority_post() -> None:
     ax.tick_params(axis="x", labelsize=8)
     for i, v in enumerate(medians[::-1]):
         ax.text(v + 0.04, i, f"{v:.2f}", va="center", fontsize=9)
-    fig.suptitle("Positive is the majority mood", fontsize=13, fontweight="bold")
     fig.tight_layout()
     fig.savefig(FIGURES / "slide_collected_pos_majority.png", dpi=200)
     plt.close(fig)
@@ -1380,6 +1402,10 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         np_.alignment = PP_ALIGN.RIGHT
         np_.font.size = Pt(11)
         np_.font.color.rgb = RGBColor(0x8A, 0x94, 0xA6)
+        foot = slide.shapes.add_textbox(Inches(0.7), Inches(7.2), Inches(8.0), Inches(0.2))
+        fp = foot.text_frame.paragraphs[0]
+        fp.text = "Khmer Sentiment Analysis  ·  Data Mining Final Project  ·  Group 1"
+        fp.font.size, fp.font.color.rgb = Pt(8), RGBColor(0x8A, 0x94, 0xA6)
         return slide
 
     def add_image(slide, name, top=3.5, max_h=3.55, max_w=11.9):
@@ -1396,46 +1422,138 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
 
     # 1 title
     slide = prs.slides.add_slide(blank)
-    bg = slide.shapes.add_shape(1, 0, 0, prs.slide_width, prs.slide_height)
+    bg = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, prs.slide_width, prs.slide_height)
     bg.fill.solid()
     bg.fill.fore_color.rgb = NAVY
     bg.line.fill.background()
-    box = slide.shapes.add_textbox(Inches(0.9), Inches(1.9), Inches(11.5), Inches(2.6))
-    tf = box.text_frame
-    tf.word_wrap = True
-    p = tf.paragraphs[0]
-    p.text = TITLE
-    p.font.size, p.font.bold, p.font.color.rgb = Pt(40), True, RGBColor(0xFF, 0xFF, 0xFF)
-    p2s = tf.add_paragraph()
-    p2s.text = SUBTITLE
-    p2s.font.size, p2s.font.color.rgb = Pt(22), RGBColor(0xDC, 0xEE, 0xEA)
-    rule = slide.shapes.add_shape(1, Inches(0.93), Inches(4.98), Inches(2.6), Inches(0.045))
+    right = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(7.55), 0,
+                                   prs.slide_width - Inches(7.55), prs.slide_height)
+    right.fill.solid()
+    right.fill.fore_color.rgb = RGBColor(0x24, 0x46, 0x6F)
+    right.line.fill.background()
+    topbar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, prs.slide_width, Inches(0.12))
+    topbar.fill.solid()
+    topbar.fill.fore_color.rgb = TEAL
+    topbar.line.fill.background()
+    accent = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(7.42), Inches(1.02),
+                                    Inches(0.035), Inches(4.45))
+    accent.fill.solid()
+    accent.fill.fore_color.rgb = TEAL
+    accent.line.fill.background()
+
+    def title_text(x, y, w, h, text, size, color, bold=False, align=PP_ALIGN.LEFT,
+                   line_spacing=None):
+        box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+        tf = box.text_frame
+        tf.word_wrap = True
+        tf.margin_left = tf.margin_right = 0
+        tf.margin_top = tf.margin_bottom = 0
+        p = tf.paragraphs[0]
+        p.text = text
+        p.alignment = align
+        p.font.size, p.font.bold, p.font.color.rgb = Pt(size), bold, color
+        if line_spacing:
+            p.line_spacing = line_spacing
+        return box
+
+    title_text(0.72, 0.7, 6.3, 0.3, "DATA MINING  ·  FINAL GROUP PROJECT", 11,
+               RGBColor(0x7F, 0xD1, 0xC6), True)
+    title_text(0.7, 1.02, 6.55, 1.65, "Sentiment Analysis\nof Khmer Social-Media\nComments",
+               40, RGBColor(0xFF, 0xFF, 0xFF), True, line_spacing=0.92)
+    title_text(0.72, 2.88, 6.1, 0.85, "A data-mining approach to reading Khmer online opinion",
+               16.5, RGBColor(0xD8, 0xEC, 0xE7))
+    rule = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.72), Inches(3.78),
+                                  Inches(1.55), Inches(0.045))
     rule.fill.solid()
     rule.fill.fore_color.rgb = TEAL
     rule.line.fill.background()
-    meta = slide.shapes.add_textbox(Inches(0.93), Inches(5.16), Inches(11), Inches(0.45))
-    mt = meta.text_frame
-    mt.text = f"{COURSE}   |   {GROUP}   |   {DATE}"
-    mt.paragraphs[0].font.size = Pt(16)
-    mt.paragraphs[0].font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+    title_text(0.72, 3.94, 6.2, 0.35, "Group 1   ·   December 2026", 13,
+               RGBColor(0xFF, 0xFF, 0xFF), True)
+    title_text(0.72, 4.42, 6.3, 0.5,
+               "Khon Sotheara  ·  Theng Sivcheng  ·  Cheang Youpheng  ·  Chea Sela",
+               10.5, RGBColor(0xC9, 0xD6, 0xE8))
+    title_text(0.72, 5.0, 6.2, 0.25, "KEY FINDING", 8.5, RGBColor(0x7F, 0xD1, 0xC6), True)
+    title_text(0.72, 5.22, 6.3, 0.5,
+               "Fixing the Khmer tokenizer lifted macro F1 by 21 points.",
+               12.5, RGBColor(0xE8, 0xF5, 0xF2), True)
 
-    # Institutional strip across the top: the DSE mark is white on dark red and
-    # the FE mark is dark blue, so both need a light background to read.
-    band_h = 1.68
-    strip = slide.shapes.add_shape(1, Inches(0), Inches(0), prs.slide_width, Inches(band_h))
-    strip.fill.solid()
-    strip.fill.fore_color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-    strip.line.fill.background()
-    hair = slide.shapes.add_shape(1, Inches(0), Inches(band_h), prs.slide_width, Inches(0.05))
-    hair.fill.solid()
-    hair.fill.fore_color.rgb = TEAL
-    hair.line.fill.background()
-    # Each mark carries its own name underneath, because on a projector nobody
-    # reads an unlabelled crest. Equal optical sizes: the seal is finely drawn
-    # and the DSE tile is a solid block, so it needs to be a shade shorter.
-    marks = [("rupp.png", 0.82, 3.4, "Royal University of Phnom Penh"),
-             ("fe.png", 0.70, 6.67, "Faculty of Engineering"),
-             ("dse.png", 0.77, 9.94, "Data Science and Engineering")]
+    # A clean, white fact card gives the cover a real result to look at.
+    card = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(7.85), Inches(0.95),
+                                  Inches(4.78), Inches(4.78))
+    card.fill.solid()
+    card.fill.fore_color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+    card.line.fill.background()
+    card.shadow.inherit = False
+    title_text(8.14, 1.12, 3.9, 0.25, "THE PROJECT AT A GLANCE", 8.5, TEAL, True)
+    title_text(8.12, 1.34, 1.9, 0.7, f"{best_row['accuracy']:.1%}", 34, NAVY, True)
+    title_text(10.02, 1.5, 2.45, 0.3, "held-out accuracy", 10.5,
+               RGBColor(0x5C, 0x6B, 0x7A), True)
+    title_text(10.02, 1.82, 2.45, 0.3, f"Linear SVM  ·  macro F1 {best_row['f1_macro']:.3f}",
+               8.5, RGBColor(0x6B, 0x7A, 0x89))
+    div = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(8.14), Inches(2.16),
+                                 Inches(4.16), Inches(0.012))
+    div.fill.solid()
+    div.fill.fore_color.rgb = RGBColor(0xE2, 0xE9, 0xE7)
+    div.line.fill.background()
+    title_text(8.14, 2.26, 4.0, 0.25, "THE DATA  ·  3 CLASSES", 8.5,
+               RGBColor(0x8A, 0x94, 0xA6), True)
+    total = p3['clean_rows']
+    rows = [("positive", "Positive", p3['class_counts_after']['positive']),
+            ("negative", "Negative", p3['class_counts_after']['negative']),
+            ("neutral", "Neutral", p3['class_counts_after']['neutral'])]
+    max_share = 100 * rows[0][2] / total
+    row_y = 2.52
+    for key, label, n in rows:
+        share = 100 * n / total
+        title_text(8.14, row_y, 1.2, 0.24, label, 10, NAVY, True)
+        title_text(9.55, row_y, 2.75, 0.24, f"{share:.1f}%  ·  {n:,}", 8.5,
+                   RGBColor(0x5C, 0x6B, 0x7A), align=PP_ALIGN.RIGHT)
+        track = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(8.14),
+                                       Inches(row_y + 0.27), Inches(4.16), Inches(0.055))
+        track.fill.solid()
+        track.fill.fore_color.rgb = RGBColor(0xE8, 0xEE, 0xF2)
+        track.line.fill.background()
+        track.shadow.inherit = False
+        fillbar = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(8.14),
+                                         Inches(row_y + 0.27),
+                                         Inches(4.16 * share / max_share), Inches(0.055))
+        fillbar.fill.solid()
+        fillbar.fill.fore_color.rgb = RGBColor.from_string(PALETTE[key].lstrip("#"))
+        fillbar.line.fill.background()
+        fillbar.shadow.inherit = False
+        row_y += 0.46
+    div2 = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(8.14), Inches(3.94),
+                                  Inches(4.16), Inches(0.012))
+    div2.fill.solid()
+    div2.fill.fore_color.rgb = RGBColor(0xE2, 0xE9, 0xE7)
+    div2.line.fill.background()
+    title_text(8.14, 4.04, 4.0, 0.25, "BUILT WITH", 8.5, RGBColor(0x8A, 0x94, 0xA6), True)
+    tools = REPORT / "evidence" / "logos" / "tech" / "tools_strip_title.png"
+    if tools.exists():
+        slide.shapes.add_picture(str(tools), Inches(8.03), Inches(4.22),
+                                 width=Inches(4.38))
+    div3 = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(8.14), Inches(4.95),
+                                  Inches(4.16), Inches(0.012))
+    div3.fill.solid()
+    div3.fill.fore_color.rgb = RGBColor(0xE2, 0xE9, 0xE7)
+    div3.line.fill.background()
+    fblogo = REPORT / "evidence" / "logos" / "tech" / "facebook.png"
+    if fblogo.exists():
+        slide.shapes.add_picture(str(fblogo), Inches(8.14), Inches(5.07),
+                                 height=Inches(0.25))
+    title_text(8.48, 5.06, 3.9, 0.3, "Public Facebook comments  ·  6 live checks", 8.5,
+               RGBColor(0x5C, 0x6B, 0x7A))
+
+    # Institutional lock-up on a white card: consistent sizes and clear labels.
+    panel = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.65), Inches(5.95),
+                                   Inches(12.03), Inches(1.22))
+    panel.fill.solid()
+    panel.fill.fore_color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+    panel.line.fill.background()
+    panel.shadow.inherit = False
+    marks = [("rupp.png", 0.50, 2.25, "Royal University of Phnom Penh"),
+             ("fe.png", 0.44, 6.67, "Faculty of Engineering"),
+             ("dse.png", 0.48, 11.09, "Data Science and Engineering")]
     for name, h, cx_in, label in marks:
         path = REPORT / "evidence" / "logos" / name
         if not path.exists():
@@ -1443,16 +1561,22 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         with Image.open(path) as im:
             w_px, h_px = im.size
         w = h * w_px / h_px
-        slide.shapes.add_picture(str(path), Inches(cx_in - w / 2), Inches(0.18),
+        slide.shapes.add_picture(str(path), Inches(cx_in - w / 2), Inches(6.03),
                                  width=Inches(w), height=Inches(h))
-        cap = slide.shapes.add_textbox(Inches(cx_in - 1.6), Inches(1.12),
-                                       Inches(3.2), Inches(0.42))
+        cap = slide.shapes.add_textbox(Inches(cx_in - 1.55), Inches(6.62),
+                                       Inches(3.1), Inches(0.38))
         cap.text_frame.word_wrap = True
         cp = cap.text_frame.paragraphs[0]
         cp.text = label
         cp.alignment = PP_ALIGN.CENTER
-        cp.font.size, cp.font.bold = Pt(11.5), True
-        cp.font.color.rgb = RGBColor(0x14, 0x2A, 0x4A)
+        cp.font.size, cp.font.bold = Pt(8.5), True
+        cp.font.color.rgb = RGBColor(0x33, 0x41, 0x5C)
+    for x in (4.45, 8.87):
+        sep = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(6.1),
+                                     Inches(0.012), Inches(0.86))
+        sep.fill.solid()
+        sep.fill.fore_color.rgb = RGBColor(0xE2, 0xE9, 0xE7)
+        sep.line.fill.background()
 
     # 2 problem
     add_slide("The problem", [
@@ -1477,6 +1601,20 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         f"After cleaning: {p3['clean_rows']:,} unique comments",
     ], with_image=True)
     add_image(slide, "part2_initial_eda.png")
+    pill = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(9.4), Inches(0.5),
+                                  Inches(3.3), Inches(0.52))
+    pill.fill.solid()
+    pill.fill.fore_color.rgb = RGBColor(0xEE, 0xF6, 0xF5)
+    pill.line.fill.background()
+    pill.shadow.inherit = False
+    hf = REPORT / "evidence" / "logos" / "tech" / "huggingface.png"
+    if hf.exists():
+        slide.shapes.add_picture(str(hf), Inches(9.56), Inches(0.6), height=Inches(0.32))
+    hft = slide.shapes.add_textbox(Inches(9.96), Inches(0.6), Inches(2.55), Inches(0.32))
+    hp = hft.text_frame.paragraphs[0]
+    hp.text = "Hugging Face public dataset"
+    hp.font.size, hp.font.bold = Pt(9.5), True
+    hp.font.color.rgb = NAVY
 
     # 5 what a single comment looks like
     slide = add_slide("What one comment looks like", [])
@@ -1534,7 +1672,10 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "3-fold cross-validation on train; the 20% test set is scored once",
         "Same features for all three models, so the comparison is like-for-like",
     ], with_image=True)
-    add_image(slide, "slide_pipeline.png", top=2.95, max_h=3.2)
+    add_image(slide, "slide_pipeline.png", top=2.95, max_h=2.62)
+    tools = REPORT / "evidence" / "logos" / "tech" / "tools_strip.png"
+    if tools.exists():
+        slide.shapes.add_picture(str(tools), Inches(1.37), Inches(5.85), width=Inches(10.6))
 
     # 6 preprocessing
     slide = add_slide("Cleaning changed the data - and the class balance", [
@@ -1562,6 +1703,21 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         f"Same features: {p5['features']['n_features']:,} word + character TF-IDF values",
     ], with_image=True)
     add_image(slide, "part6_model_comparison.png")
+    pill = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(9.55), Inches(0.5),
+                                  Inches(3.15), Inches(0.52))
+    pill.fill.solid()
+    pill.fill.fore_color.rgb = RGBColor(0xEE, 0xF6, 0xF5)
+    pill.line.fill.background()
+    pill.shadow.inherit = False
+    for name, x in (("python.png", 9.7), ("scikit_learn.png", 10.13)):
+        pth = REPORT / "evidence" / "logos" / "tech" / name
+        if pth.exists():
+            slide.shapes.add_picture(str(pth), Inches(x), Inches(0.61), height=Inches(0.3))
+    pltxt = slide.shapes.add_textbox(Inches(10.53), Inches(0.61), Inches(2.0), Inches(0.3))
+    pp = pltxt.text_frame.paragraphs[0]
+    pp.text = "Python + scikit-learn"
+    pp.font.size, pp.font.bold = Pt(9.5), True
+    pp.font.color.rgb = NAVY
 
     # 10 results
     slide = add_slide("Results on the held-out test set", [
@@ -1596,10 +1752,14 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     slide_collected_positive_post()
     slide_collected_positive_majority_post()
 
-    def demo_slide(title, caption, post_name, chart_name, comments, chart_w=5.4):
+    def demo_slide(title, caption, post_name, chart_name, comments, chart_w=5.4,
+                   mood=None, share=None, count=None, total=None):
         """Post on the left, three real comments in the middle, margins on the right."""
         s = add_slide(title, [])
-        cap = s.shapes.add_textbox(Inches(0.62), Inches(1.28), Inches(12.1), Inches(0.7))
+        fblogo = REPORT / "evidence" / "logos" / "tech" / "facebook.png"
+        if fblogo.exists():
+            s.shapes.add_picture(str(fblogo), Inches(0.62), Inches(1.33), height=Inches(0.28))
+        cap = s.shapes.add_textbox(Inches(0.98), Inches(1.28), Inches(11.8), Inches(0.7))
         cap.text_frame.word_wrap = True
         cp = cap.text_frame.paragraphs[0]
         cp.text = caption
@@ -1639,24 +1799,46 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         ch = chart_w * 3.25 / 6.3
         s.shapes.add_picture(str(FIGURES / chart_name), Inches(13.0 - chart_w),
                              Inches(2.85), width=Inches(chart_w), height=Inches(ch))
+        if mood:
+            # A large, colour-coded answer above the chart. The figure alone can
+            # be hard to read from the back of a room, so the mood is explicit.
+            badge = s.shapes.add_shape(
+                MSO_SHAPE.ROUNDED_RECTANGLE, Inches(13.0 - chart_w), Inches(2.06),
+                Inches(chart_w), Inches(0.62))
+            badge.fill.solid()
+            badge.fill.fore_color.rgb = RGBColor.from_string(PALETTE[mood].lstrip("#"))
+            badge.line.fill.background()
+            badge.shadow.inherit = False
+            tf = badge.text_frame
+            tf.word_wrap = True
+            tf.margin_left = tf.margin_right = Inches(0.05)
+            tf.margin_top = tf.margin_bottom = Inches(0.02)
+            tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+            bp = tf.paragraphs[0]
+            bp.text = f"TOP MOOD: {mood.upper()}  ·  {share}% ({count} / {total})"
+            bp.alignment = PP_ALIGN.CENTER
+            bp.font.size, bp.font.bold = Pt(13.5), True
+            bp.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
         return s
 
     demo_slide(
-        "Live check - 64 comments from a sale post",
+        "Live check - 64 comments, neutral majority",
         "64 comments collected live after training; predicted 48 neutral, 12 positive, "
-        "4 negative - 8 of 64 sit below a 0.5 margin",
+        "4 negative - neutral is 75% of the thread; 8 of 64 sit below a 0.5 margin",
         "collected_post_18fG4.png", "slide_collected_margins_sale.png",
         [("sale_positive", "positive"), ("sale_neutral", "neutral"),
          ("sale_negative", "negative")],
+        mood="neutral", share=75, count=48, total=64,
     )
 
     demo_slide(
-        "Live check - 17 comments from a small thread",
+        "Live check - 17 comments, neutral top mood",
         "17 comments from a public Khmer post; predicted 8 neutral, 6 negative, 3 positive - "
-        "9 of 17 below a 0.5 margin; the low-margin positives are banter",
+        "neutral is the top mood at 47%; 9 of 17 below a 0.5 margin",
         "collected_post_full.png", "slide_collected_margins.png",
         [("thread_negative", "negative"), ("thread_neutral", "neutral"),
          ("thread_positive", "positive")],
+        mood="neutral", share=47, count=8, total=17,
     )
 
     demo_slide(
@@ -1666,6 +1848,7 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "collected_post_police.png", "slide_collected_margins_police.png",
         [("police_positive", "positive"), ("police_negative2", "negative"),
          ("police_negative", "negative")],
+        mood="negative", share=70, count=23, total=33,
     )
 
     demo_slide(
@@ -1675,6 +1858,7 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "collected_post_vod_shoe.png", "slide_collected_vod_shoe.png",
         [("vod_shoe_positive", "positive"), ("vod_shoe_neutral", "neutral"),
          ("vod_shoe_negative", "negative")],
+        mood="negative", share=68, count=401, total=592,
     )
 
     demo_slide(
@@ -1685,6 +1869,7 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "collected_post_lai_positive.png", "slide_collected_lai_positive.png",
         [("lai_positive", "positive"), ("lai_neutral", "neutral"),
          ("lai_negative", "negative")],
+        mood="positive", share=46, count=46, total=101,
     )
 
     demo_slide(
@@ -1695,6 +1880,7 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "collected_post_pos_majority.png", "slide_collected_pos_majority.png",
         [("pos_majority_positive", "positive"), ("pos_majority_neutral", "neutral"),
          ("pos_majority_negative", "negative")],
+        mood="positive", share="60.5", count=23, total=38,
     )
 
     # 15 conclusion
@@ -1715,6 +1901,11 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
          "Journal of Machine Learning Research, 12, 2825-2830.", None),
         ("McKinney, W. (2010). Data Structures for Statistical Computing in Python. "
          "Proceedings of the 9th Python in Science Conference, 56-61.", None),
+        ("Harris, C. R. et al. (2020). Array programming with NumPy. Nature, 585, 357-362.", None),
+        ("Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. Computing in Science "
+         "& Engineering, 9(3), 90-95.", None),
+        ("Khmer-NLTK contributors. (2024). khmer-nltk [Computer software]. PyPI. "
+         "https://pypi.org/project/khmer-nltk/", None),
         ("Monroe, B. L., Colaresi, M. P., & Quinn, K. M. (2008). Fightin' Words: Lexical "
          "feature selection and evaluation. Political Analysis, 16(4), 372-403.", None),
         ("McNemar, Q. (1947). Note on the sampling error of the difference between "
@@ -1730,9 +1921,9 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     for i, (text, link) in enumerate(refs, 1):
         para = tf.paragraphs[0] if i == 1 else tf.add_paragraph()
         para.text = f"{i}.  {text}"
-        para.font.size = Pt(14.5)
+        para.font.size = Pt(12.5)
         para.font.color.rgb = RGBColor(0x33, 0x41, 0x5C)
-        para.space_after = Pt(12)
+        para.space_after = Pt(6)
     foot = slide.shapes.add_textbox(Inches(0.85), Inches(6.35), Inches(11.7), Inches(0.6))
     fp = foot.text_frame.paragraphs[0]
     fp.text = "Thank you - questions welcome on any part."
@@ -1761,8 +1952,10 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     # answer questions on any part, so the notes name the owner and the key point.
     notes = [
         "Presenter: all (Sotheara leads). Introduce the group and the headline result. "
-        "Be precise about the domain: these are food and restaurant comments, not all "
-        "Cambodian public opinion.",
+        "Point at the cover card: 83.5% held-out accuracy, the class balance, and the "
+        "Python/scikit-learn tools. Be precise about the domain: the training data is "
+        "food and restaurant comments; the live checks are public Facebook posts, not a "
+        "representative sample of all Cambodian opinion.",
         "Presenter: Sotheara (Part 1). Explain why reading comments manually does not scale "
         "and why an interpretable classical model is the right tool at this stage.",
         "Presenter: Sotheara. Read the three research questions aloud; RQ2 is about the text "
@@ -1792,13 +1985,15 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "Presenter: Sela. Live check, spoken part of the talk. 64 comments pulled from a "
         "96-comment furniture post after training, with the hidden comments and replies "
         "expanded in the browser. Words are segmented before scoring, as in training. "
-        "The model predicts 48 neutral, 12 positive and 4 negative; 8 of 64 sit below 0.5. "
+        "The model predicts 48 neutral, 12 positive and 4 negative - a neutral majority of "
+        "75%, shown in the badge above the chart; 8 of 64 sit below 0.5. "
         "Point at the three real comments on screen: praise is predicted confident and "
         "positive, a branch question stays neutral. There are no labels, so this is "
         "deployment, not accuracy; the low-margin comments are price questions, which is "
         "exactly the human-review queue from Part 6.",
         "Presenter: Sela. The same model on a smaller 17-comment thread, where 9 of 17 "
-        "margins sit below 0.5. Predicted 8 neutral, 6 negative and 3 positive. Point at the "
+        "margins sit below 0.5. Predicted 8 neutral, 6 negative and 3 positive - neutral is "
+        "the top mood at 47%, not a majority. Point at the "
         "red comment: the model calls friendly banter negative, which is a misread, and that "
         "is exactly why low margins go to a human. The three positives are low-margin banter.",
         "Presenter: Sela. A third live check on a public police news post: 33 comments loaded "
@@ -1815,12 +2010,14 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         "comments, not accuracy.",
         "Presenter: Sela. A fifth live check on a public Miss Sunflower post: 101 comments "
         "collected and segmented before scoring. The model predicts 46 positive, 29 negative "
-        "and 26 neutral - positive is the top class, though not over half; 38 of 101 sit "
+        "and 26 neutral - positive is the top class at 46%, though not over half, as the "
+        "badge shows; 38 of 101 sit "
         "below the 0.5 review margin. Point at the three crops: praise, a neutral request, "
         "and a negative comment. This completes the three top moods across the live checks.",
         "Presenter: Sela. A sixth live check on a Khmer video post: 38 text comments collected "
         "and segmented before scoring. The model predicts 23 positive, 14 neutral and 1 "
-        "negative - a positive majority of 60.5%; 6 of 38 sit below the 0.5 review margin. "
+        "negative - a positive majority of 60.5%, shown in the badge; 6 of 38 sit below the "
+        "0.5 review margin. "
         "Point at the three crops: praise, a neutral comparison, and one weak negative "
         "comment with a margin of 0.03, which goes to a human reviewer.",
         "Presenter: all (Sotheara closes). Repeat the baseline, the three main limitations and "

@@ -131,23 +131,23 @@ For neutral, the features are short factual statements with place vocabulary.
 
 The important check is that this comes from the model's own weights, independently of the Part 4 log-odds analysis on raw counts, and the two agree. When two different methods point at the same words, the pattern is probably real and not an artefact of one model.
 
-## Slide 13 — Live check, sale post · Sela · 0:35
+## Slide 13 — Live check, neutral majority · Sela · 0:35
 
 Before the conclusion, here is the model on comments it has never seen.
 
 We opened a public furniture post with 96 comments in a browser, expanded the hidden comments and replies, and collected 64 comments that contain text.
 
-Before scoring, we add Khmer word boundaries with `khmer-nltk`, the same segmented format the model was trained on. The model predicted 48 neutral, 12 positive and 4 negative. Eight of the 64 sit below a 0.5 margin.
+Before scoring, we add Khmer word boundaries with `khmer-nltk`, the same segmented format the model was trained on. The model predicted 48 neutral, 12 positive and 4 negative — neutral is 75% of the thread. The badge above the chart says this in one line. Eight of the 64 sit below a 0.5 margin.
 
 Read the chart, not the bars one by one. The low-margin comments at the bottom are all questions — can you lower the price, do you have instalments. The confident ones are short praise: beautiful, I will take one.
 
 These comments have no labels, so this is not accuracy. It is the model working on new data, and it is the review queue from Part 6.
 
-## Slide 14 — Live check, small thread · Sela · 0:25
+## Slide 14 — Live check, neutral top mood · Sela · 0:25
 
 A second, smaller thread: 17 comments.
 
-The model predicted 8 neutral, 6 negative and 3 positive. Nine of the 17 sit below the 0.5 margin. Point at the red comment: the model calls friendly banter negative, which is a misread. The three positives are also low-margin banter.
+The model predicted 8 neutral, 6 negative and 3 positive. Neutral is the top mood at 47%, but it is not a majority; the badge makes that clear. Nine of the 17 sit below the 0.5 margin. Point at the red comment: the model calls friendly banter negative, which is a misread. The three positives are also low-margin banter.
 
 Two threads, different sizes, one behaviour: low-margin comments go to a human reviewer.
 
@@ -171,15 +171,15 @@ Point at the three real comments: an insult, a factual statement with a party na
 
 One last thread, a public Miss Sunflower post with 7.4K comments. We collected 101 public comments and segmented the Khmer words before scoring.
 
-The model predicted 46 positive, 29 negative and 26 neutral — positive is the top class, though not over half. The positive median margin is 0.78, and 38 of the 101 sit below the 0.5 review margin.
+The model predicted 46 positive, 29 negative and 26 neutral — positive is the top class at 46%, though not over half, as the badge shows. The positive median margin is 0.78, and 38 of the 101 sit below the 0.5 review margin.
 
-Point at the three real comments: praise, a neutral request, and a negative comment. With this slide, the live checks cover all three top moods: neutral, negative and positive.
+Point at the three real comments: praise, a neutral request, and a negative comment. The live checks now cover all three top moods: neutral, negative and positive. The next slide adds a positive-majority example.
 
 ## Slide 18 — Live check, positive majority · Sela · 0:25
 
 A sixth thread, a public Khmer video post with 594 comments. We collected 38 text comments and segmented the Khmer words before scoring.
 
-The model predicted 23 positive, 14 neutral and 1 negative — a positive majority of 60.5%. Six of the 38 sit below the 0.5 review margin, and the single negative comment has a margin of only 0.03.
+The model predicted 23 positive, 14 neutral and 1 negative — a positive majority of 60.5%, shown in the badge. Six of the 38 sit below the 0.5 review margin, and the single negative comment has a margin of only 0.03.
 
 Point at the three real comments: praise, a neutral comparison, and the weak negative comment that still goes to a human reviewer. This is the positive-majority counterpart to the negative-majority slides.
 
@@ -199,7 +199,11 @@ Thank you. We are happy to take questions on any part, and any member can answer
 
 ## Slide 20 — References · Sotheara · 0:00
 
-Leave this up as the closing slide. It is not spoken: it is there so anyone can see where every number and method came from - the dataset card, scikit-learn, pandas, McNemar's test and the two standard textbooks for TF-IDF, Naive Bayes and evaluation metrics. The full list, plus the reproducibility appendix, is in the report.
+Leave this up as the closing slide. It is not spoken: it is there so anyone can see where every number and method came from - the dataset card, Python libraries, khmer-nltk, McNemar's test and the two standard textbooks for TF-IDF, Naive Bayes and evaluation metrics. The full list, plus the reproducibility appendix, is in the report.
+
+## Slide 21 — Backup, console proof · Sela · 0:00
+
+Show this only if someone asks whether the pipeline really ran. Point at the screenshot and the saved results file; do not read the tuning grid aloud. The full console transcript is in Appendix C of the report.
 
 ---
 

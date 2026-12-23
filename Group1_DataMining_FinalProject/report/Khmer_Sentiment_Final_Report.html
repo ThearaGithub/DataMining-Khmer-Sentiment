@@ -63,7 +63,7 @@
         <b>Group members:</b> Khon Sotheara, Theng Sivcheng,<br>
         Cheang Youpheng, Chea Sela<br>
         <b>Course:</b> Data Mining - Final Group Project<br>
-        <b>Software:</b> Python 3.14 (pandas, NumPy, Matplotlib, scikit-learn)<br>
+        <b>Software:</b> Python 3.14 (pandas, NumPy, Matplotlib, scikit-learn, khmer-nltk)<br>
         <b>Date:</b> December 2026
       </div>
     </div>
@@ -670,6 +670,7 @@
       band (0.810) and the strongest in the &lt;20 band
       (0.856). The dip is modest, but it is consistent with the linguistic
       explanation above: medium-length comments describe a situation and only imply the verdict.</p>
+      <figure><img src="../figures/part7_accuracy_slices.png" alt="Figure 7.3 – Accuracy by comment language and by length band. The dashed line is overall accuracy; n is the number of test comments in each slice."><figcaption>Figure 7.3 – Accuracy by comment language and by length band. The dashed line is overall accuracy; n is the number of test comments in each slice.</figcaption></figure>
       <h3>Confident mistakes</h3>
       <table class="data khmer">
 <thead><tr>
@@ -815,6 +816,12 @@
         <i>Journal of Machine Learning Research</i>, 12, 2825–2830.</li>
         <li>McKinney, W. (2010). Data Structures for Statistical Computing in Python.
         <i>Proceedings of the 9th Python in Science Conference</i>, 56–61.</li>
+        <li>Harris, C. R. et al. (2020). Array programming with NumPy.
+        <i>Nature</i>, 585, 357–362.</li>
+        <li>Hunter, J. D. (2007). Matplotlib: A 2D graphics environment.
+        <i>Computing in Science &amp; Engineering</i>, 9(3), 90–95.</li>
+        <li>Khmer-NLTK contributors. (2024). <i>khmer-nltk</i> [Computer software].
+        PyPI. <a href="https://pypi.org/project/khmer-nltk/">https://pypi.org/project/khmer-nltk/</a></li>
         <li>Monroe, B. L., Colaresi, M. P., &amp; Quinn, K. M. (2008). Fightin' Words: Lexical
         Feature Selection and Evaluation for Identifying the Content of Political Conflict.
         <i>Political Analysis</i>, 16(4), 372–403.</li>
@@ -842,7 +849,7 @@ python src/07_report.py          # Parts 1 &amp; 8 - this report + slides</code>
       <code>results</code> (JSON/CSV outputs and predictions), <code>models</code> (joblib
       pipelines), <code>report</code> (this document).</p>
       <p><b>Environment:</b> Python 3.14.10, pandas 3.0.5, numpy 2.5.3, scikit-learn 1.9.1,
-      matplotlib 3.11.2, scipy 1.18.1. No random result depends on the machine:
+      matplotlib 3.11.2, scipy 1.18.1, khmer-nltk 1.6. No random result depends on the machine:
       every split and model uses <code>random_state=42</code>.</p>
 
       <h1 class="part">Appendix B – Submission Checklist</h1>
@@ -854,8 +861,9 @@ python src/07_report.py          # Parts 1 &amp; 8 - this report + slides</code>
         <li>Experimental results – <code>results/</code>, <code>figures/</code> ✔</li>
         <li>Presentation slides – <code>report/Khmer_Sentiment_Slides.pptx</code> ✔</li>
         <li>References – see above ✔</li>
-        <li>File naming convention <code>GroupName_DataMining_FinalProject</code> – rename the
-        project folder to your official group name before submitting.</li>
+        <li>File naming convention <code>GroupName_DataMining_FinalProject</code> – the folder is
+        <code>Group1_DataMining_FinalProject</code>; if the official group name changes, update the
+        <code>GROUP</code> constant and the folder name together.</li>
       </ul>
 
       <h1 class="part">Appendix C – Part 5 Execution Evidence</h1>
@@ -881,4 +889,20 @@ python src/07_report.py          # Parts 1 &amp; 8 - this report + slides</code>
       setting; cross-validation runs on the training split only, so the test rows never
       influence tuning; and the fit times are reported per model, which is why the SVM is
       preferred over Logistic Regression when the two are statistically tied.</p>
+
+      <h1 class="part">Appendix D – Team Roles and Presentation Ownership</h1>
+      <p>The project was completed by four students. Parts 1 and 8 were collaborative;
+      each student owned at least one major technical part. The same split is used in the
+      speaker notes and in <code>PRESENTATION_SCRIPT.md</code>.</p>
+      <table class="data">
+        <thead><tr><th>Member</th><th>Primary responsibility</th><th>Main evidence</th><th>Slides</th></tr></thead>
+        <tbody>
+          <tr><td><b>Khon Sotheara</b></td><td>Parts 1 + 2 + 8: problem definition, dataset collection and audit, conclusion</td><td><code>src/01_collect_data.py</code>, dataset summary, report and deck assembly</td><td>1–4, 19–20</td></tr>
+          <tr><td><b>Theng Sivcheng</b></td><td>Part 3: preprocessing and cleaning</td><td><code>src/02_preprocess.py</code>, cleaned dataset, cleaning figures</td><td>5–7</td></tr>
+          <tr><td><b>Cheang Youpheng</b></td><td>Parts 4 + 7: transformation/EDA and knowledge discovery</td><td><code>src/03_eda_transform.py</code>, <code>src/06_visualize.py</code>, Part 4/7 figures</td><td>8, 12</td></tr>
+          <tr><td><b>Chea Sela</b></td><td>Parts 5 + 6: algorithms, evaluation and live checks</td><td><code>src/04_model.py</code>, <code>src/05_evaluate.py</code>, <code>src/demo_score.py</code>, model and result files</td><td>9–11, 13–18, 21</td></tr>
+        </tbody>
+      </table>
+      <p>All members reviewed the introduction and conclusion, checked each other's numbers,
+      and must be ready to answer questions on any part during the oral defence.</p>
     </div></body></html>
