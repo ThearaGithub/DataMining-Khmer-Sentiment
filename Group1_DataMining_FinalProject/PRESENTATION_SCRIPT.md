@@ -1,6 +1,6 @@
 # Presentation Script
 
-Companion to `report/Khmer_Sentiment_Slides.pptx` (19 slides: 17 spoken, 18 is References left up while questions are taken, 19 is the console proof shown only if asked).
+Companion to `report/Khmer_Sentiment_Slides.pptx` (20 slides: 18 spoken, 19 is References left up while questions are taken, 20 is the console proof shown only if asked).
 Say it in your own words where you can. The figures are the part to keep exact; every one below is checked against `results/*.json`.
 
 Target: **10 minutes speaking + 5 minutes questions.** Word counts assume about 140 words per minute.
@@ -167,7 +167,15 @@ The model predicted 401 negative, 127 neutral and 64 positive — a clear negati
 
 Point at the three real comments: an insult, a factual statement with a party name, and a message about peace. This is the deployment result: the model finds a negative majority when the thread is negative, and still routes low-margin comments to a human.
 
-## Slide 17 — Conclusion · Sotheara · 0:45
+## Slide 17 — Live check, positive top mood · Sela · 0:25
+
+One last thread, a public Miss Sunflower post with 7.4K comments. We collected 101 public comments and segmented the Khmer words before scoring.
+
+The model predicted 46 positive, 29 negative and 26 neutral — positive is the top class, though not over half. The positive median margin is 0.78, and 38 of the 101 sit below the 0.5 review margin.
+
+Point at the three real comments: praise, a neutral request, and a negative comment. With this slide, the live checks cover all three top moods: neutral, negative and positive.
+
+## Slide 18 — Conclusion · Sotheara · 0:45
 
 To close.
 
@@ -181,7 +189,7 @@ We are explicit about four limits. The labels are noisy and unaudited. The data 
 
 Thank you. We are happy to take questions on any part, and any member can answer.
 
-## Slide 18 — References · Sotheara · 0:00
+## Slide 19 — References · Sotheara · 0:00
 
 Leave this up as the closing slide. It is not spoken: it is there so anyone can see where every number and method came from - the dataset card, scikit-learn, pandas, McNemar's test and the two standard textbooks for TF-IDF, Naive Bayes and evaluation metrics. The full list, plus the reproducibility appendix, is in the report.
 
@@ -189,7 +197,7 @@ Leave this up as the closing slide. It is not spoken: it is there so anyone can 
 
 ## If you are running long
 
-Cut, in this order: Slide 14 (the 17-comment thread), Slide 15 (the police post), the examples on Slide 5, the last two bullets on Slide 9, the per-language detail on Slide 11, and the log-odds cross-check on Slide 12. Never cut the baseline on Slide 10, the tokenizer finding on Slide 8, Slide 13, or Slide 16 — the live results on new data are the most convincing thing in the talk, and Slide 16 shows the negative majority.
+Cut, in this order: Slide 14 (the 17-comment thread), Slide 15 (the police post), the examples on Slide 5, the last two bullets on Slide 9, the per-language detail on Slide 11, and the log-odds cross-check on Slide 12. Never cut the baseline on Slide 10, the tokenizer finding on Slide 8, Slide 13, Slide 16, or Slide 17 — the live results on new data are the most convincing thing in the talk, and they cover all three top moods.
 
 ## If you are running short
 
@@ -226,10 +234,10 @@ All three models: Naive Bayes 0.7602 / 0.7489, Linear SVM 0.8348 / 0.8297, Logis
 | 8 (tokenizer finding) | Youpheng |
 | 9-11 (algorithms, results, errors) | Sela |
 | 12 (what the model learned) | Youpheng |
-| 13-16 (live check on new comments) | Sela |
-| 17 (conclusion) | Sotheara closes |
-| 18 (references) | Sotheara, left up for questions |
-| 19 (backup, console proof) | Sela, only if asked |
+| 13-17 (live check on new comments) | Sela |
+| 18 (conclusion) | Sotheara closes |
+| 19 (references) | Sotheara, left up for questions |
+| 20 (backup, console proof) | Sela, only if asked |
 
 Rule: whoever is asked a question answers it — do not hand it to the "owner" of that part. Part 8 requires everyone to be able to answer on any part.
 

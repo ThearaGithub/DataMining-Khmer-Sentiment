@@ -88,7 +88,7 @@ grep the prose for the old claim and edit it.
 - `add_slide` numbers slides automatically (`len(prs.slides) + 1`); never pass an
   explicit number. Speaker notes are assigned with
   `zip(prs.slides, notes)` — if you add a slide and not a note, the mismatch is
-  silent and the trailing slides get no notes. Keep the count equal (19 today).
+  silent and the trailing slides get no notes. Keep the count equal (20 today).
 - `07` rebuilds only the `slide_*.png` figures; charts made by `05`/`06` are
   inputs. Figure titles carry no "Part N" prefix — part numbers belong in the
   report and the script, not on a projected chart.
@@ -150,8 +150,8 @@ grep the prose for the old claim and edit it.
 - The tokenizer bug, missing majority baseline, missing speaker notes and Part 5
   screenshots are all closed. Do not re-report them as defects, and do not
   "restore" the deleted requirement-audit file.
-- Deck is **19 slides**: 1–17 spoken, 18 References (left up during questions),
-  19 backup (console screenshot + headline numbers). `PRESENTATION_SCRIPT.md` is
+- Deck is **20 slides**: 1–18 spoken, 19 References (left up during questions),
+  20 backup (console screenshot + headline numbers). `PRESENTATION_SCRIPT.md` is
   the single presentation document — timed script (9:55 total, 140 wpm basis),
   number sheet, slide ownership, Q&A answers — and its slide numbers are parsed
   by `· h:mm` headings, so keep that format when editing.
@@ -171,5 +171,11 @@ grep the prose for the old claim and edit it.
   (67.7% negative). 157 of 592 sit below 0.5 margin. Evidence files:
   `collected_post_vod_shoe.png`, `comments/vod_shoe_{positive,neutral,negative}.png`,
   `figures/slide_collected_vod_shoe.png`.
+- Slide 17 is the Miss Sunflower post: 101 public comments collected from a
+  7.4K-comment thread, predicted 46 positive / 29 negative / 26 neutral;
+  positive is the top class (45.5%, not over half). 38 of 101 sit below 0.5
+  margin. Evidence files: `collected_post_lai_positive.png`,
+  `comments/lai_{positive,neutral,negative}.png`,
+  `figures/slide_collected_lai_positive.png`.
 - Remaining work is human-only: written dataset approval (the user has chosen not
   to pursue it), per-member contribution evidence, and one rehearsal.
