@@ -94,8 +94,8 @@ report/         final PDF report, HTML source, PowerPoint slides
 | Member | Primary responsibility | Slides |
 |---|---|---|
 | Khon Sotheara | Parts 1 + 2 + 8: problem, dataset collection and audit, conclusion | 1–4, 19–20 |
-| Theng Sivcheng | Part 3: preprocessing and cleaning | 5–7 |
-| Cheang Youpheng | Parts 4 + 7: transformation/EDA and knowledge discovery | 8, 12 |
+| Theng Sivcheng | Part 3: preprocessing and cleaning | 5–7 (slide 6 shared) |
+| Cheang Youpheng | Parts 4 + 7: transformation/EDA and knowledge discovery | 6 (shared), 8, 12 |
 | Chea Sela | Parts 5 + 6: algorithms, evaluation and live checks | 9–11, 13–18, 21 |
 
 All four members take part in the presentation and can answer questions on any part. The

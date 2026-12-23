@@ -242,7 +242,7 @@ All three models: Naive Bayes 0.7602 / 0.7489, Linear SVM 0.8348 / 0.8297, Logis
 | Slides | Owner |
 |---|---|
 | 1-4 (title, problem, RQs, dataset) | Sotheara |
-| 5-7 (comment examples, pipeline, cleaning) | Sivcheng |
+| 5-7 (comment examples, pipeline, cleaning) | Sivcheng (slide 6 with Youpheng) |
 | 8 (tokenizer finding) | Youpheng |
 | 9-11 (algorithms, results, errors) | Sela |
 | 12 (what the model learned) | Youpheng |
