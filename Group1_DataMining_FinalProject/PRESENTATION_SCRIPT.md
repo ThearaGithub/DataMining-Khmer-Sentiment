@@ -111,7 +111,7 @@ The chart breaks F1 down by class, and it shows where the weaknesses are: positi
 
 Naive Bayes is significantly worse; McNemar gives p below 0.001. The two linear models, SVM and Logistic Regression, are statistically tied, with p equal to 0.65. We report that as a tie. We keep the SVM because the slowest model trains in under ten seconds, and we would take Logistic Regression if we needed probabilities.
 
-## Slide 11 — Errors · Sela · 0:35
+## Slide 11 — Error analysis · Khann · 0:35
 
 Where is it wrong? Positive is the strongest class, at F1 0.852. Negative is slightly behind, at 0.824.
 
@@ -244,8 +244,8 @@ All three models: Naive Bayes 0.7602 / 0.7489, Linear SVM 0.8348 / 0.8297, Logis
 | 1-4 (title, problem, RQs, dataset) | Sotheara |
 | 5-7 (comment examples, pipeline, cleaning) | Sivcheng (slide 6 with Youpheng) |
 | 8 (tokenizer finding) | Youpheng |
-| 9-11 (algorithms, results, errors) | Sela |
-| 12 (what the model learned) | Khann |
+| 9-10 (algorithms, results) | Sela |
+| 11-12 (error analysis, what the model learned) | Khann |
 | 13-18 (live check on new comments) | Sela |
 | 19 (conclusion) | Sotheara closes |
 | 20 (references) | Sotheara, left up for questions |

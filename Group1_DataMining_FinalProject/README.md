@@ -96,8 +96,8 @@ report/         final PDF report, HTML source, PowerPoint slides
 | Khon Sotheara | Parts 1 + 2 + 8: problem, dataset collection and audit, conclusion | 1–4, 19–20 |
 | Theng Sivcheng | Part 3: preprocessing and cleaning | 5–7 (slide 6 shared) |
 | Cheang Youpheng | Part 4: data transformation, EDA and feature engineering | 6 (shared), 8 |
-| Khann Udomvirak | Part 7: results visualization and knowledge discovery | 12 |
-| Chea Sela | Parts 5 + 6: algorithms, evaluation and live checks | 9–11, 13–18, 21 |
+| Khann Udomvirak | Part 7: results visualization and knowledge discovery | 11–12 |
+| Chea Sela | Parts 5 + 6: algorithms, evaluation and live checks | 9–10, 13–18, 21 |
 
 All five members take part in the presentation and can answer questions on any part. The
 full role table is also in Appendix D of the report.
