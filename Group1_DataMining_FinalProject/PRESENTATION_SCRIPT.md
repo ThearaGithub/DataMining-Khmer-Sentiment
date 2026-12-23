@@ -5,7 +5,7 @@ Say it in your own words where you can. The figures are the part to keep exact; 
 
 Target: **10 minutes speaking + 5 minutes questions.** Word counts assume about 140 words per minute.
 
-Before the day: rehearse the hand-offs at least twice so nobody waits for a cue. Ownership below assumes the four-member split (Parts 1+2+8 / 3 / 4+7 / 5+6).
+Before the day: rehearse the hand-offs at least twice so nobody waits for a cue. Ownership below assumes the five-member split (Parts 1+2+8 / 3 / 4 / 7 / 5+6), with slide 6 shared.
 
 ---
 
@@ -119,7 +119,7 @@ Neutral is the interesting one. Its recall is high, 0.842, but its precision is 
 
 The errors are also concentrated at small decision margins. Median margin for a correct prediction is 1.5; for a wrong one it is 0.47. That is practically useful: low-margin comments are exactly the ones to send to a human reviewer.
 
-## Slide 12 — What it learned · Youpheng · 0:40
+## Slide 12 — What it learned · Khann · 0:40
 
 Finally, what did the model actually learn?
 
@@ -245,7 +245,7 @@ All three models: Naive Bayes 0.7602 / 0.7489, Linear SVM 0.8348 / 0.8297, Logis
 | 5-7 (comment examples, pipeline, cleaning) | Sivcheng (slide 6 with Youpheng) |
 | 8 (tokenizer finding) | Youpheng |
 | 9-11 (algorithms, results, errors) | Sela |
-| 12 (what the model learned) | Youpheng |
+| 12 (what the model learned) | Khann |
 | 13-18 (live check on new comments) | Sela |
 | 19 (conclusion) | Sotheara closes |
 | 20 (references) | Sotheara, left up for questions |

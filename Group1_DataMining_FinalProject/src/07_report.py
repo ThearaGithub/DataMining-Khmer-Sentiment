@@ -261,7 +261,7 @@ def build_html() -> str:
       <div class="meta">
         <b>Group:</b> {esc(GROUP)}<br>
         <b>Group members:</b> Khon Sotheara, Theng Sivcheng,<br>
-        Cheang Youpheng, Chea Sela<br>
+        Cheang Youpheng, Khann Udomvirak, Chea Sela<br>
         <b>Course:</b> {esc(COURSE)}<br>
         <b>Software:</b> Python 3.14 (pandas, NumPy, Matplotlib, scikit-learn, khmer-nltk)<br>
         <b>Date:</b> {esc(DATE)}
@@ -989,7 +989,7 @@ python src/07_report.py          # Parts 1 &amp; 8 - this report + slides</code>
       preferred over Logistic Regression when the two are statistically tied.</p>
 
       <h1 class="part">Appendix D – Team Roles and Presentation Ownership</h1>
-      <p>The project was completed by four students. Parts 1 and 8 were collaborative;
+      <p>The project was completed by five students. Parts 1 and 8 were collaborative;
       each student owned at least one major technical part. The same split is used in the
       speaker notes and in <code>PRESENTATION_SCRIPT.md</code>.</p>
       <table class="data">
@@ -997,7 +997,8 @@ python src/07_report.py          # Parts 1 &amp; 8 - this report + slides</code>
         <tbody>
           <tr><td><b>Khon Sotheara</b></td><td>Parts 1 + 2 + 8: problem definition, dataset collection and audit, conclusion</td><td><code>src/01_collect_data.py</code>, dataset summary, report and deck assembly</td><td>1–4, 19–20</td></tr>
           <tr><td><b>Theng Sivcheng</b></td><td>Part 3: preprocessing and cleaning</td><td><code>src/02_preprocess.py</code>, cleaned dataset, cleaning figures</td><td>5–7 (slide 6 shared)</td></tr>
-          <tr><td><b>Cheang Youpheng</b></td><td>Parts 4 + 7: transformation/EDA and knowledge discovery</td><td><code>src/03_eda_transform.py</code>, <code>src/06_visualize.py</code>, Part 4/7 figures</td><td>6 (shared), 8, 12</td></tr>
+          <tr><td><b>Cheang Youpheng</b></td><td>Part 4: data transformation, EDA and feature engineering</td><td><code>src/03_eda_transform.py</code>, Part 4 figures</td><td>6 (shared), 8</td></tr>
+          <tr><td><b>Khann Udomvirak</b></td><td>Part 7: results visualization and knowledge discovery</td><td><code>src/06_visualize.py</code>, Part 7 figures and error analysis</td><td>12</td></tr>
           <tr><td><b>Chea Sela</b></td><td>Parts 5 + 6: algorithms, evaluation and live checks</td><td><code>src/04_model.py</code>, <code>src/05_evaluate.py</code>, <code>src/demo_score.py</code>, model and result files</td><td>9–11, 13–18, 21</td></tr>
         </tbody>
       </table>
@@ -1469,9 +1470,10 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
     rule.line.fill.background()
     title_text(0.72, 3.94, 6.2, 0.35, "Group 1   ·   December 2026", 13,
                RGBColor(0xFF, 0xFF, 0xFF), True)
-    title_text(0.72, 4.42, 6.3, 0.5,
-               "Khon Sotheara  ·  Theng Sivcheng  ·  Cheang Youpheng  ·  Chea Sela",
-               10.5, RGBColor(0xC9, 0xD6, 0xE8))
+    title_text(0.72, 4.38, 6.3, 0.55,
+               "Khon Sotheara  ·  Theng Sivcheng\n"
+               "Cheang Youpheng  ·  Khann Udomvirak  ·  Chea Sela",
+               10, RGBColor(0xC9, 0xD6, 0xE8))
     title_text(0.72, 5.0, 6.2, 0.25, "KEY FINDING", 8.5, RGBColor(0x7F, 0xD1, 0xC6), True)
     title_text(0.72, 5.22, 6.3, 0.5,
                "Fixing the Khmer tokenizer lifted macro F1 by 21 points.",
@@ -1980,8 +1982,8 @@ def build_pptx(best_row, p2, p3, p4, p5, p6, p7) -> Path:
         f"({p6['baseline']['accuracy']:.1%}) so the {best_row['accuracy']:.1%} has a reference point.",
         "Presenter: Sela. Neutral has high recall but lower precision; most errors sit at "
         "small decision margins, which is what makes human review viable.",
-        "Presenter: Youpheng. Point at the strongest patterns per class and connect them to "
-        "the Part 4 log-odds analysis; the two independent methods agree.",
+        "Presenter: Khann (Part 7). Point at the strongest patterns per class and connect "
+        "them to the Part 4 log-odds analysis; the two independent methods agree.",
         "Presenter: Sela. Live check, spoken part of the talk. 64 comments pulled from a "
         "96-comment furniture post after training, with the hidden comments and replies "
         "expanded in the browser. Words are segmented before scoring, as in training. "
